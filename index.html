@@ -140,20 +140,39 @@ function geo(c){const p=pt(c.a),q=pt(c.b);if(!p||!q)return null;const dx=Math.ma
  for(let k=0;k<=16;k++){const t=k/16,u=1-t;pts.push([u*u*u*p.x+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*q.x,u*u*u*p.y+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*q.y])}
  return {d:`M${p.x},${p.y} C${c1} ${c2} ${q.x},${q.y}`,pts}}
 const fcol=c=>FIBC[c.fc]||'#7a8597';
-function cabSvg(){const G={};S.cables.forEach(c=>{const g=geo(c);if(g)(G[gkey(c)]=G[gkey(c)]||[]).push({c,...g})});let halo='',tube='',lines='',labs='';
- Object.values(G).forEach(l=>{const cap=gcap(l.map(x=>x.c)),col=(FC[cap]||[0,'#8a8f98'])[1],hp=hull(l.flatMap(x=>x.pts));
-  halo+=`<path d="M${hp.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' L')} Z" fill="${col}" stroke="${col}" stroke-width="30" stroke-linejoin="round" stroke-linecap="round"/>`;
-  l.forEach(({c,d})=>{const tb=big(c)&&c.tubo?c.tubo:'',fc=fcol(c);
-   if(tb)tube+=`<path d="${d}" fill="none" stroke="${FIBC[tb]}" stroke-width="13" stroke-linecap="round"/>`;
+const bzh=(x1,y1,d1,x2,y2,d2)=>{const m=Math.max(18,Math.abs(x2-x1)/2);return `C${(x1+d1*m).toFixed(1)},${y1.toFixed(1)} ${(x2+d2*m).toFixed(1)},${y2.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`};
+function cabSvg(){const G={},ord=[];S.cables.forEach(c=>{const k=gkey(c);if(!G[k]){G[k]=[];ord.push(k)}G[k].push(c)});
+ // 1ª pasada: geometría bruta de cada cable
+ const T=[];ord.forEach((k,gi)=>{const l=G[k],n1=k.split('|')[0],cap=gcap(l),col=(FC[cap]||[0,'#8a8f98'])[1];
+  const F=l.map(c=>{const s=c.a.n===n1?c.a:c.b,e=s===c.a?c.b:c.a,p=pt(s),q=pt(e);return p&&q?{c,s,e,p,q,ds:s.s==='r'?1:-1,de:e.s==='r'?1:-1}:null}).filter(Boolean);
+  if(!F.length)return;const one=F.length===1,ds=Math.sign(F.reduce((t,f)=>t+f.ds,0))||1,de=Math.sign(F.reduce((t,f)=>t+f.de,0))||-1;
+  const px=ds>0?Math.max(...F.map(f=>f.p.x)):Math.min(...F.map(f=>f.p.x)),qx=de>0?Math.max(...F.map(f=>f.q.x)):Math.min(...F.map(f=>f.q.x)),fan=Math.min(90,Math.max(30,Math.abs(qx-px)*.26));
+  F.sort((a,b)=>a.p.y-b.p.y);const sp=Math.min(4.5,26/Math.max(1,F.length));
+  T.push({gi,cap,col,F,one,ds,de,Sx:px+ds*fan,Ex:qx+de*fan,Sy:F.reduce((t,f)=>t+f.p.y,0)/F.length,Ey:F.reduce((t,f)=>t+f.q.y,0)/F.length,sp,tw:one?0:Math.min(44,10+F.length*sp+4),
+   bs:F[0].s.n+'|'+(ds>0?'r':'l'),be:F[0].e.n+'|'+(de>0?'r':'l')})});
+ // 2ª pasada: los troncales que salen del mismo lado de un elemento se reparten sin solaparse, ordenados por su destino
+ const B={};T.filter(t=>!t.one).forEach(t=>{(B[t.bs]=B[t.bs]||[]).push([t,'S']);(B[t.be]=B[t.be]||[]).push([t,'E'])});
+ Object.values(B).forEach(L=>{if(L.length<2)return;const oy=([t,w])=>w==='S'?t.Ey:t.Sy,ay=([t,w])=>w==='S'?t.Sy:t.Ey;L.sort((a,b)=>oy(a)-oy(b));
+  const gapY=14,tot=L.reduce((s,[t])=>s+t.tw,0)+gapY*(L.length-1);let y=L.reduce((s,x)=>s+ay(x),0)/L.length-tot/2;
+  const xs=L.map(([t,w])=>w==='S'?t.Sx:t.Ex),dir=L[0][1]==='S'?L[0][0].ds:L[0][0].de,X=dir>0?Math.max(...xs):Math.min(...xs);
+  L.forEach(([t,w])=>{const c=y+t.tw/2;if(w==='S'){t.Sy=c;t.Sx=X}else{t.Ey=c;t.Ex=X}y+=t.tw+gapY})});
+ let halo='',tube='',trunks='',lines='',labs='';
+ T.forEach(({gi,cap,col,F,one,ds,de,Sx,Ex,Sy,Ey,sp,tw})=>{const trunk=`M${Sx.toFixed(1)},${Sy.toFixed(1)} `+bzh(Sx,Sy,ds,Ex,Ey,de);
+  F.forEach((f,i)=>{const off=one?0:(i-(F.length-1)/2)*sp,c=f.c,tb=big(c)&&c.tubo?c.tubo:'',fc=fcol(c);
+   const d=one?`M${f.p.x},${f.p.y} `+bzh(f.p.x,f.p.y,f.ds,f.q.x,f.q.y,f.de)
+    :`M${f.p.x},${f.p.y} `+bzh(f.p.x,f.p.y,f.ds,Sx,Sy+off,-ds)+' '+bzh(Sx,Sy+off,ds,Ex,Ey+off,de)+' '+bzh(Ex,Ey+off,-de,f.q.x,f.q.y,f.de);
+   if(tb)tube+=`<path d="${d}" fill="none" stroke="${FIBC[tb]}" stroke-width="12" stroke-linecap="round"/>`;
    if(CM[c.id])lines+=`<path d="${d}" fill="none" stroke="#ff6d00" stroke-width="8" opacity=".45"/>`;
-   if(c.fc==='blanco'||c.fc==='negro'||c.fc==='amarillo')lines+=`<path d="${d}" fill="none" stroke="${c.fc==='negro'?'#c9ced6':'#6b7686'}" stroke-width="5"/>`;
-   lines+=`<path d="${d}" fill="none" stroke="${fc}" stroke-width="3"/><path class="hit" data-c="${c.id}" d="${d}" fill="none" stroke="transparent" stroke-width="16"/>`});
-  const tubes=[...new Set(l.map(x=>big(x.c)&&x.c.tubo).filter(Boolean))],mid=l.map(x=>x.pts[8]),mx=mid.reduce((s,v)=>s+v[0],0)/mid.length,my=mid.reduce((s,v)=>s+v[1],0)/mid.length,
-   lab=(cap||'').replace('Fo','f')+(l.length>1?' ('+l.length+')':''),txt=lab+(tubes.length?' · tubo'+(tubes.length>1?'s':'')+' ':''),
-   lw=Math.ceil(Math.max(twf(txt+tubes.map(cap1).join(', '),11,1)*1.15+22,(txt.length+tubes.join(', ').length)*6.6+22));
-  labs+=`<g class="lbl" data-c="${l[0].c.id}" transform="translate(${mx.toFixed(1)},${my.toFixed(1)})"><rect x="${-lw/2}" y="-9" width="${lw}" height="18" rx="4" fill="#10141c" stroke="${col}" stroke-width="1.5"/><text text-anchor="middle" y="4" font-size="11" font-family="Arial" fill="#fff">${esc(txt)}${tubes.map(tubeSpan).join(', ')}</text></g>`});
- return `<defs><filter id="fbA" filterUnits="userSpaceOnUse" x="-20000" y="-20000" width="60000" height="60000"><feGaussianBlur stdDeviation="9"/></filter><filter id="fbB" filterUnits="userSpaceOnUse" x="-20000" y="-20000" width="60000" height="60000"><feGaussianBlur stdDeviation="3.5"/></filter></defs>`+
-  `<g opacity=".28" filter="url(#fbA)">${halo}</g><g opacity=".7" filter="url(#fbB)">${tube}</g>${lines}${labs}`}
+   if(c.fc==='blanco'||c.fc==='negro'||c.fc==='amarillo')lines+=`<path d="${d}" fill="none" stroke="${c.fc==='negro'?'#c9ced6':'#6b7686'}" stroke-width="${one?5:4}"/>`;
+   lines+=`<path d="${d}" fill="none" stroke="${fc}" stroke-width="${one?3:2.2}"/><path class="hit" data-c="${c.id}" d="${d}" fill="none" stroke="transparent" stroke-width="14"/>`;
+   if(one)halo+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="26" stroke-linecap="round"/>`});
+  if(!one){halo+=`<path d="${trunk}" fill="none" stroke="${col}" stroke-width="${tw+22}" stroke-linecap="round"/>`;
+   trunks+=`<path d="${trunk}" fill="none" stroke="${col}" stroke-width="${tw}" stroke-linecap="round"/><path d="${trunk}" fill="none" stroke="#fff" stroke-width="${tw-7}" stroke-linecap="round" opacity=".45"/><path class="hit" data-c="${F[0].c.id}" d="${trunk}" fill="none" stroke="transparent" stroke-width="${tw+6}"/>`}
+  const tubes=[...new Set(F.map(f=>big(f.c)&&f.c.tubo).filter(Boolean))],mx=one?(F[0].p.x+F[0].q.x)/2:(Sx+Ex)/2,my=one?(F[0].p.y+F[0].q.y)/2:(Sy+Ey)/2,
+   txt='C'+(gi+1)+' · '+(cap||'').replace('Fo','f')+(one?'':' · '+F.length+'f'),tx=twf(txt,11,1)*1.08,lw=Math.ceil(tx+20+tubes.length*12+(tubes.length?4:0));
+  labs+=`<g class="lbl" data-c="${F[0].c.id}" transform="translate(${mx.toFixed(1)},${my.toFixed(1)})"><title>${esc('Cable '+cap+' · '+F.length+(F.length>1?' fibras':' fibra')+(tubes.length?' · tubos: '+tubes.join(', '):''))}</title><rect x="${-lw/2}" y="-9" width="${lw}" height="18" rx="9" fill="#10141c" stroke="${col}" stroke-width="1.5"/><text x="${-lw/2+10}" y="4" font-size="11" font-weight="bold" font-family="Arial" fill="#fff">${esc(txt)}</text>${tubes.map((t,k)=>`<circle cx="${(-lw/2+14+tx+k*12+6).toFixed(1)}" cy="0" r="4.5" fill="${FIBC[t]}" stroke="#fff" stroke-width="1"/>`).join('')}</g>`});
+ return `<defs><filter id="fbA" filterUnits="userSpaceOnUse" x="-20000" y="-20000" width="60000" height="60000"><feGaussianBlur stdDeviation="8"/></filter><filter id="fbB" filterUnits="userSpaceOnUse" x="-20000" y="-20000" width="60000" height="60000"><feGaussianBlur stdDeviation="3.5"/></filter></defs>`+
+  `<g opacity=".22" filter="url(#fbA)">${halo}</g><g opacity=".7" filter="url(#fbB)">${tube}</g>${trunks}${lines}${labs}`}
 const cables=()=>{$('sv').innerHTML=cabSvg();$('sv2').innerHTML=arrSvg()+'<path id="tmp" fill="none" stroke="currentColor" stroke-dasharray="4"/>'};
 const rowOf=e=>{const n=gn(e.n);return n&&n.rows.find(x=>x.id===e.r)},otherEnd=(c,n,r,s)=>(c.a.n===n&&c.a.r===r&&c.a.s===s)?c.b:c.a;
 function refreshCell(e){const n=gn(e.n),r=rowOf(e);if(!r)return;const el=document.querySelector(`input[data-r="${e.r}"][data-s="${e.s}"]`);if(el){el.style.cssText=cst(r,e.s);const nd=el.closest('.n');if(nd)nd.style.width=nw(n)+'px'}
@@ -237,7 +256,7 @@ cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY
   Object.assign(ad,{p0,sx:e.clientX,sy:e.clientY,mv:0,el:document.querySelector(`[data-an="${a.id}"]`)});cap(e);return}
  if(d){e.preventDefault();const[n,r,s]=d.dataset.d.split('|');con={n,r,s};cap(e);return}
  if(h&&!/INPUT|SELECT|BUTTON|OPTION/.test(t.tagName)){e.preventDefault();const n=gn(h.closest('.n').dataset.n),p=wp(e);dr={n,ox:p.x-n.x,oy:p.y-n.y,mv:0};cap(e);return}
- if(t.closest('.n,.an')||t.classList.contains('hit'))return;pan={x:e.clientX-V.x,y:e.clientY-V.y};cap(e)});
+ if(t.closest('.n,.an,.lbl')||t.classList.contains('hit'))return;pan={x:e.clientX-V.x,y:e.clientY-V.y};cap(e)});
 cv.addEventListener('pointermove',e=>{if(P.has(e.pointerId))P.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pin){if(P.size<2)return;const [a,b]=[...P.values()],r=cv.getBoundingClientRect(),cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top,k=Math.min(3,Math.max(.15,pin.k0*Math.hypot(a.x-b.x,a.y-b.y)/pin.d0));
   V.k=k;V.x=cx-pin.wx*k;V.y=cy-pin.wy*k;ap();return}
