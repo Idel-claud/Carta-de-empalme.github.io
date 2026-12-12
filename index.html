@@ -18,7 +18,7 @@ header{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 10px;b
 .rw{height:28px;display:flex;position:relative;border-top:1px solid var(--ln)}.rw input{flex:1;width:50%;border:0;border-radius:0;background:transparent;padding:2px 9px;font-size:13px;min-width:0}.rw input+input{text-align:right;border-left:1px solid var(--ln)}
 .d{position:absolute;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#7a8597;border:2px solid var(--pn);cursor:crosshair;z-index:2}.d.l{left:-8px}.d.r{right:-8px}.d:hover{box-shadow:0 0 0 4px #3d8bff66}
 @media(pointer:coarse){.d{width:18px;height:18px;margin-top:-9px}.d.l{left:-11px}.d.r{right:-11px}}
-.f{display:flex;gap:4px;padding:3px 4px;border-top:1px solid var(--bd)}.f button{padding:0 6px;font-size:11px}.bad{outline:1px solid #ff5252}
+.f{display:flex;flex-wrap:wrap;gap:4px;padding:3px 4px;border-top:1px solid var(--bd)}.f button{padding:0 6px;font-size:11px}.bad{outline:1px solid #ff5252}
 .md{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:9}.bx{background:var(--pn);padding:14px;border-radius:10px;border:1px solid var(--bd);width:400px;max-width:94%;max-height:88vh;overflow:auto}.bx label{display:block;margin-top:8px;color:var(--mu);font-size:12px}.bx select,.bx input{width:100%}
 .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.br{border:1px solid var(--bd);border-radius:8px;padding:8px;margin:8px 0}.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .pal i{display:inline-block;width:24px;height:24px;border-radius:50%;margin:2px;cursor:pointer;border:1px solid #fff5;vertical-align:middle}
@@ -141,41 +141,41 @@ function geo(c){const p=pt(c.a),q=pt(c.b);if(!p||!q)return null;const dx=Math.ma
  return {d:`M${p.x},${p.y} C${c1} ${c2} ${q.x},${q.y}`,pts}}
 const fcol=c=>FIBC[c.fc]||'#7a8597';
 const bzh=(x1,y1,d1,x2,y2,d2)=>{const m=Math.max(18,Math.abs(x2-x1)/2);return `C${(x1+d1*m).toFixed(1)},${y1.toFixed(1)} ${(x2+d2*m).toFixed(1)},${y2.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`};
-function cabSvg(){const G={},ord=[];S.cables.forEach(c=>{const k=gkey(c);if(!G[k]){G[k]=[];ord.push(k)}G[k].push(c)});
- // 1ª pasada: geometría bruta de cada cable
- const T=[];ord.forEach((k,gi)=>{const l=G[k],n1=k.split('|')[0],cap=gcap(l),col=(FC[cap]||[0,'#8a8f98'])[1];
-  const F=l.map(c=>{const s=c.a.n===n1?c.a:c.b,e=s===c.a?c.b:c.a,p=pt(s),q=pt(e);return p&&q?{c,s,e,p,q,ds:s.s==='r'?1:-1,de:e.s==='r'?1:-1}:null}).filter(Boolean);
-  if(!F.length)return;const one=F.length===1,ds=Math.sign(F.reduce((t,f)=>t+f.ds,0))||1,de=Math.sign(F.reduce((t,f)=>t+f.de,0))||-1;
-  const px=ds>0?Math.max(...F.map(f=>f.p.x)):Math.min(...F.map(f=>f.p.x)),qx=de>0?Math.max(...F.map(f=>f.q.x)):Math.min(...F.map(f=>f.q.x)),fan=Math.min(90,Math.max(30,Math.abs(qx-px)*.26));
-  F.sort((a,b)=>a.p.y-b.p.y);const sp=Math.min(4.5,26/Math.max(1,F.length));
-  T.push({gi,cap,col,F,one,ds,de,Sx:px+ds*fan,Ex:qx+de*fan,Sy:F.reduce((t,f)=>t+f.p.y,0)/F.length,Ey:F.reduce((t,f)=>t+f.q.y,0)/F.length,sp,tw:one?0:Math.min(44,10+F.length*sp+4),
-   bs:F[0].s.n+'|'+(ds>0?'r':'l'),be:F[0].e.n+'|'+(de>0?'r':'l')})});
- // 2ª pasada: los troncales que salen del mismo lado de un elemento se reparten sin solaparse, ordenados por su destino
- const B={};T.filter(t=>!t.one).forEach(t=>{(B[t.bs]=B[t.bs]||[]).push([t,'S']);(B[t.be]=B[t.be]||[]).push([t,'E'])});
- Object.values(B).forEach(L=>{if(L.length<2)return;const get=([t,w])=>w==='S'?t.Sy:t.Ey;
-  // cada troncal arranca a la altura de sus propias fibras; solo se separa lo justo si dos se tocarían
-  L.sort((a,b)=>get(a)-get(b));const raw=L.map(get),Y=raw.slice(),gapY=18;
-  for(let k=1;k<L.length;k++)Y[k]=Math.max(raw[k],Y[k-1]+(L[k-1][0].tw+L[k][0].tw)/2+gapY);
-  const sh=Y.reduce((s,y,k)=>s+(y-raw[k]),0)/L.length;
-  const xs=L.map(([t,w])=>w==='S'?t.Sx:t.Ex),dir=L[0][1]==='S'?L[0][0].ds:L[0][0].de,X=dir>0?Math.max(...xs):Math.min(...xs);
-  L.forEach(([t,w],k)=>{const y=Y[k]-sh;if(w==='S'){t.Sy=y;t.Sx=X}else{t.Ey=y;t.Ex=X}})});
- let halo='',tube='',trunks='',lines='',labs='';
- T.forEach(({gi,cap,col,F,one,ds,de,Sx,Ex,Sy,Ey,sp,tw})=>{const trunk=`M${Sx.toFixed(1)},${Sy.toFixed(1)} `+bzh(Sx,Sy,ds,Ex,Ey,de);
-  F.forEach((f,i)=>{const off=one?0:(i-(F.length-1)/2)*sp,c=f.c,tb=big(c)&&c.tubo?c.tubo:'',fc=fcol(c);
-   const d=one?`M${f.p.x},${f.p.y} `+bzh(f.p.x,f.p.y,f.ds,f.q.x,f.q.y,f.de)
-    :`M${f.p.x},${f.p.y} `+bzh(f.p.x,f.p.y,f.ds,Sx,Sy+off,-ds)+' '+bzh(Sx,Sy+off,ds,Ex,Ey+off,de)+' '+bzh(Ex,Ey+off,-de,f.q.x,f.q.y,f.de);
-   if(tb)tube+=`<path d="${d}" fill="none" stroke="${FIBC[tb]}" stroke-width="12" stroke-linecap="round"/>`;
-   if(CM[c.id])lines+=`<path d="${d}" fill="none" stroke="#ff6d00" stroke-width="8" opacity=".45"/>`;
-   if(c.fc==='blanco'||c.fc==='negro'||c.fc==='amarillo')lines+=`<path d="${d}" fill="none" stroke="${c.fc==='negro'?'#c9ced6':'#6b7686'}" stroke-width="${one?5:4}"/>`;
-   lines+=`<path d="${d}" fill="none" stroke="${fc}" stroke-width="${one?3:2.2}"/><path class="hit" data-c="${c.id}" d="${d}" fill="none" stroke="transparent" stroke-width="14"/>`;
-   if(one)halo+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="26" stroke-linecap="round"/>`});
-  if(!one){halo+=`<path d="${trunk}" fill="none" stroke="${col}" stroke-width="${tw+22}" stroke-linecap="round"/>`;
-   trunks+=`<path d="${trunk}" fill="none" stroke="${col}" stroke-width="${tw}" stroke-linecap="round"/><path d="${trunk}" fill="none" stroke="#fff" stroke-width="${tw-7}" stroke-linecap="round" opacity=".45"/><path class="hit" data-c="${F[0].c.id}" d="${trunk}" fill="none" stroke="transparent" stroke-width="${tw+6}"/>`}
-  const tubes=[...new Set(F.map(f=>big(f.c)&&f.c.tubo).filter(Boolean))],mx=one?(F[0].p.x+F[0].q.x)/2:(Sx+Ex)/2,my=one?(F[0].p.y+F[0].q.y)/2:(Sy+Ey)/2,
-   txt='C'+(gi+1)+' · '+(cap||'').replace('Fo','f')+(one?'':' · '+F.length+'f'),tx=twf(txt,11,1)*1.08,lw=Math.ceil(tx+20+tubes.length*12+(tubes.length?4:0));
-  labs+=`<g class="lbl" data-c="${F[0].c.id}" transform="translate(${mx.toFixed(1)},${my.toFixed(1)})"><title>${esc('Cable '+cap+' · '+F.length+(F.length>1?' fibras':' fibra')+(tubes.length?' · tubos: '+tubes.join(', '):''))}</title><rect x="${-lw/2}" y="-9" width="${lw}" height="18" rx="9" fill="#10141c" stroke="${col}" stroke-width="1.5"/><text x="${-lw/2+10}" y="4" font-size="11" font-weight="bold" font-family="Arial" fill="#fff">${esc(txt)}</text>${tubes.map((t,k)=>`<circle cx="${(-lw/2+14+tx+k*12+6).toFixed(1)}" cy="0" r="4.5" fill="${FIBC[t]}" stroke="#fff" stroke-width="1"/>`).join('')}</g>`});
- return `<defs><filter id="fbA" filterUnits="userSpaceOnUse" x="-20000" y="-20000" width="60000" height="60000"><feGaussianBlur stdDeviation="8"/></filter><filter id="fbB" filterUnits="userSpaceOnUse" x="-20000" y="-20000" width="60000" height="60000"><feGaussianBlur stdDeviation="3.5"/></filter></defs>`+
-  `<g opacity=".22" filter="url(#fbA)">${halo}</g><g opacity=".7" filter="url(#fbB)">${tube}</g>${trunks}${lines}${labs}`}
+// ---- cables: fibras individuales + llaves discontinuas de cable y de tubo en el lado de salida
+function cabNums(){const m={};let n=0;S.cables.forEach(c=>{const k=gkey(c);if(!m[k])m[k]=++n});return m}
+function bracketRuns(){const runs=[],num=cabNums();
+ S.nodes.forEach(n=>{let cur=null;const W=nw(n);
+  n.rows.forEach((r,i)=>{const c=cabAt(n.id,r.id,'r'),k=c?gkey(c):null;
+   if(c&&cur&&cur.k===k)cur.rows.push({i,c});else{cur=c?{n,W,k,num:num[k],rows:[{i,c}]}:null;if(cur)runs.push(cur)}})});
+ runs.forEach(R=>{const l=grpOf(R.rows[0].c);R.cap=gcap(l);R.col=(FC[R.cap]||[0,'#8a8f98'])[1];const c0=R.rows[0].c,o=c0.a.n===R.n.id&&c0.a.s==='r'?c0.b:c0.a,d=gn(o.n);R.to=d?d.code||'(sin código)':'?';
+  const ex=R.n.x+R.W,gaps=R.rows.map(({c})=>{const e=c.a.n===R.n.id&&c.a.s==='r'?c.b:c.a,q=pt(e);return q?q.x-ex:400});R.gap=Math.min(...gaps);
+  R.small=R.gap<110;R.XT=ex+16;R.XC=ex+Math.round(Math.min(108,Math.max(44,R.gap*.42)));R.XS=R.small?ex:R.XC+18});
+ return runs}
+function cabSvg(){const runs=bracketRuns(),xs={};runs.forEach(R=>R.rows.forEach(({c})=>xs[c.id]=R.XS));let tube='',lines='',brk='',labs='';
+ S.cables.forEach(c=>{const p0=pt(c.a),q0=pt(c.b);if(!p0||!q0)return;
+  // se dibuja siempre desde el extremo con llave (lado de salida)
+  const fromA=xs[c.id]!=null&&c.a.s==='r'&&!(c.b.s==='r'&&xs[c.id]!=null&&false),p=fromA||c.a.s==='r'?p0:q0,q=p===p0?q0:p0,ep=p===p0?c.a:c.b,eq=p===p0?c.b:c.a,dp=ep.s==='r'?1:-1,dq=eq.s==='r'?1:-1;
+  const sx=ep.s==='r'&&xs[c.id]!=null?xs[c.id]:p.x,m=Math.max(40,Math.abs(q.x-sx)/2);
+  const d=`M${p.x},${p.y} H${sx} C${sx+dp*m},${p.y} ${q.x+dq*m},${q.y} ${q.x},${q.y}`,tb=big(c)&&c.tubo?c.tubo:'',fc=fcol(c);
+  if(tb)tube+=`<path d="${d}" fill="none" stroke="${FIBC[tb]}" stroke-width="12" stroke-linecap="round"/>`;
+  if(CM[c.id])lines+=`<path d="${d}" fill="none" stroke="#ff6d00" stroke-width="8" opacity=".45"/>`;
+  if(c.fc==='blanco'||c.fc==='negro'||c.fc==='amarillo')lines+=`<path d="${d}" fill="none" stroke="${c.fc==='negro'?'#c9ced6':'#6b7686'}" stroke-width="5"/>`;
+  lines+=`<path d="${d}" fill="none" stroke="${fc}" stroke-width="2.8"/><path class="hit" data-c="${c.id}" d="${d}" fill="none" stroke="transparent" stroke-width="14"/>`});
+ const yOf=(R,i)=>R.n.y+2+HD+i*RH,bk=(x,y1,y2,col,w,lw)=>`<path d="M${x-w},${y1} H${x} V${y2} H${x-w}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-dasharray="6 4" stroke-linecap="round"/>`;
+ runs.forEach(R=>{const y1=yOf(R,R.rows[0].i)+3,y2=yOf(R,R.rows[R.rows.length-1].i)+RH-3,ex=R.n.x+R.W;
+  if(R.small){// sin hueco para llaves: solo una etiqueta pequeña encima del cable
+   const t=`C${R.num} · ${(R.cap||'').replace('Fo','f')}`,w=Math.ceil(twf(t,10,1)*1.12+14),c0=R.rows[0].c,e=c0.a.n===R.n.id&&c0.a.s==='r'?c0.b:c0.a,q=pt(e),mx=(ex+(q?q.x:ex+60))/2;
+   labs+=`<g class="lbl" data-c="${c0.id}" transform="translate(${mx.toFixed(1)},${(y1-9).toFixed(1)})"><rect x="${-w/2}" y="-8" width="${w}" height="16" rx="8" fill="${R.col}"/><text y="3.5" font-size="10" font-weight="bold" font-family="Arial" fill="#fff" text-anchor="middle">${esc(t)}</text></g>`;return}
+  brk+=bk(R.XC,y1,y2,R.col,R.XC-ex-6,2.6);
+  const t=`C${R.num} · ${(R.cap||'').replace('Fo','f')} → ${R.to}`,w=Math.ceil(Math.max(twf(t,11,1)*1.12+18,t.length*6.4+18)),cy=(y1+y2)/2;
+  labs+=`<g class="lbl" data-c="${R.rows[0].c.id}" transform="translate(${R.XC+6},${cy.toFixed(1)})"><title>${esc('Cable '+R.cap+' · '+grpOf(R.rows[0].c).length+' fibras · '+R.n.code+' → '+R.to)}</title><rect x="0" y="-10" width="${w}" height="20" rx="10" fill="${R.col}"/><text x="${w/2}" y="4" font-size="11" font-weight="bold" font-family="Arial" fill="#fff" text-anchor="middle">${esc(t)}</text></g>`;
+  if(capN({cap:R.cap})>12){let s=null;const flush=()=>{if(!s||!s.tb)return;const a=yOf(R,s.i0)+5,b=yOf(R,s.i1)+RH-5,col=FIBC[s.tb],tw=Math.ceil(twf('Tubo '+cap1(s.tb),10.5,1)*1.1+28);
+    brk+=bk(R.XT,a,b,col,9,2.2);labs+=`<g class="lbl" data-c="${s.c}" transform="translate(${R.XT+5},${((a+b)/2).toFixed(1)})"><rect x="0" y="-9" width="${tw}" height="18" rx="9" fill="#fff" stroke="${col}" stroke-width="1.8"/><circle cx="10" cy="0" r="4.5" fill="${col}" stroke="#0003"/><text x="19" y="4" font-size="10.5" font-weight="bold" font-family="Arial" fill="${['amarillo','blanco'].includes(s.tb)?'#555':col}">Tubo ${esc(cap1(s.tb))}</text></g>`};
+   R.rows.forEach(({i,c})=>{const tb=c.tubo||'';if(s&&s.tb===tb&&s.i1===i-1)s.i1=i;else{flush();s={tb,i0:i,i1:i,c:c.id}}});flush()}});
+ return `<defs><filter id="fbB" filterUnits="userSpaceOnUse" x="-20000" y="-20000" width="60000" height="60000"><feGaussianBlur stdDeviation="3.5"/></filter></defs><g opacity=".7" filter="url(#fbB)">${tube}</g>${lines}${brk}${labs}`}
+// reordenar filas: las fibras de cada cable seguidas y, dentro de cada cable, agrupadas por tubo
+function groupRows(n){const gk={},tk={};let g=0,t=0;const key=r=>{const c=cabAt(n.id,r.id,'r');if(!c)return [1e9,0];const k=gkey(c),tb=c.tubo||'';if(gk[k]==null)gk[k]=g++;if(tk[k+'|'+tb]==null)tk[k+'|'+tb]=t++;return [gk[k],tk[k+'|'+tb]]};
+ const ks=n.rows.map((r,i)=>[...key(r),i,r]);ks.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);return ks.map(x=>x[3])}
 const cables=()=>{$('sv').innerHTML=cabSvg();$('sv2').innerHTML=arrSvg()+'<path id="tmp" fill="none" stroke="currentColor" stroke-dasharray="4"/>'};
 const rowOf=e=>{const n=gn(e.n);return n&&n.rows.find(x=>x.id===e.r)},otherEnd=(c,n,r,s)=>(c.a.n===n&&c.a.r===r&&c.a.s===s)?c.b:c.a;
 function refreshCell(e){const n=gn(e.n),r=rowOf(e);if(!r)return;const el=document.querySelector(`input[data-r="${e.r}"][data-s="${e.s}"]`);if(el){el.style.cssText=cst(r,e.s);const nd=el.closest('.n');if(nd)nd.style.width=nw(n)+'px'}
@@ -186,7 +186,7 @@ const colorWord=v=>{const w=String(v||'').toLowerCase().replace(/\*+/g,'').trim(
 const dc=(n,r,s)=>{const c=cabAt(n.id,r.id,s);return c?`background:${FIBC[c.fc]||'#cfd3d8'}`:''};
 function nodeHtml(n){return `<div class="n${CM[n.id]?' m':''}" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${nw(n)}px"><div class="h" style="background:${hc(n)}"><span class="g" title="Arrastrar">⠿</span><select data-f="type"><option${n.type==='Empalme'?' selected':''}>Empalme</option><option${n.type==='CTO'?' selected':''}>CTO</option></select><input class="${reE.test(n.code)||reC.test(n.code)?'':'bad'}" data-f="code" placeholder="código" value="${esc(n.code)}" style="width:${codeW(n)}px"><select data-f="modelo">${models(n).map(m=>`<option${m===n.modelo?' selected':''}>${m}</option>`).join('')}</select></div>`+
  n.rows.map(r=>`<div class="rw"><i class="d l" data-d="${n.id}|${r.id}|l" style="${dc(n,r,'l')}"></i><input data-r="${r.id}" data-s="l" placeholder="entrada" value="${esc(r.l)}" style="${cst(r,'l')}"><input data-r="${r.id}" data-s="r" placeholder="salida" value="${esc(r.r)}" style="${cst(r,'r')}"><i class="d r" data-d="${n.id}|${r.id}|r" style="${dc(n,r,'r')}"></i></div>`).join('')+
- '<div class="f"><button data-a="+">+ fila</button><button data-a="-">− fila</button><button data-a="x">✕ elemento</button></div></div>'}
+ '<div class="f"><button data-a="+">+ fila</button><button data-a="-">− fila</button><button data-a="g" title="Ordena las filas para que las fibras de cada cable y de cada tubo queden seguidas">⇅ Agrupar</button><button data-a="x">✕ elemento</button></div></div>'}
 // ---- anotaciones: texto, cuadro, nota, flecha, línea, leyenda
 const ga=id=>S.notes.find(a=>a.id===id),isL=a=>a.k==='a'||a.k==='l';
 const twf=(t,fs,b)=>{if(!MCX)return String(t||'').length*fs*.58;MCX.font=(b?'bold ':'')+fs+'px system-ui,sans-serif';return MCX.measureText(String(t||'')).width};
@@ -302,6 +302,7 @@ W$.addEventListener('change',e=>{const t=e.target,nd=t.closest('.n');if(!nd)retu
 W$.addEventListener('click',e=>{const aa=e.target.closest('[data-aa]');if(aa){annAct(aa.closest('.an').dataset.an,aa.dataset.aa);return}const c=e.target.closest('[data-c]');if(c){editCable(c.dataset.c);return}
  const b=e.target.closest('[data-a]');if(!b)return;const n=gn(b.closest('.n').dataset.n),a=b.dataset.a;
  if(a==='+'){pu();n.rows.push({id:uid(),l:'',r:'',lc:'',rc:''})}
+ else if(a==='g'){const nr=groupRows(n);if(nr.every((r,i)=>r===n.rows[i]))return;pu();n.rows=nr}
  else if(a==='-'){if(n.rows.length<2)return;pu();const r=n.rows.pop();S.cables=S.cables.filter(c=>![c.a,c.b].some(p=>p.n===n.id&&p.r===r.id))}
  else{if(!confirm('¿Eliminar '+(n.code||'el elemento')+'?'))return;pu();S.nodes=S.nodes.filter(x=>x!==n);S.cables=S.cables.filter(c=>c.a.n!==n.id&&c.b.n!==n.id)}
  render();sv()});
