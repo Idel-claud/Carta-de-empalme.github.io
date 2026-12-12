@@ -4,18 +4,18 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
-:root{--bg:#10141c;--pn:#182030;--tx:#e6ebf2;--mu:#8e9aae;--bd:#2c384c;--ac:#3d8bff;--zb:#283752;color-scheme:dark}
-:root[data-theme=light]{--bg:#eef1f6;--pn:#fff;--tx:#1c2430;--mu:#6a7686;--bd:#ccd3de;--ac:#1e66d0;--zb:#e8eef7;color-scheme:light}
-@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eef1f6;--pn:#fff;--tx:#1c2430;--mu:#6a7686;--bd:#ccd3de;--ac:#1e66d0;--zb:#e8eef7;color-scheme:light}}
+:root{--bg:#10141c;--pn:#182030;--tx:#e6ebf2;--mu:#8e9aae;--bd:#2c384c;--ac:#3d8bff;--zb:#283752;--ln:#5d6b85;color-scheme:dark}
+:root[data-theme=light]{--bg:#eef1f6;--pn:#fff;--tx:#1c2430;--mu:#6a7686;--bd:#ccd3de;--ac:#1e66d0;--zb:#e8eef7;--ln:#98a5b9;color-scheme:light}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eef1f6;--pn:#fff;--tx:#1c2430;--mu:#6a7686;--bd:#ccd3de;--ac:#1e66d0;--zb:#e8eef7;--ln:#98a5b9;color-scheme:light}}
 *{box-sizing:border-box}body{margin:0;font:13px system-ui,sans-serif;background:var(--bg);color:var(--tx);height:100vh;height:100dvh;display:flex;flex-direction:column}
 button,select,input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:4px 7px}button{cursor:pointer}button:hover{border-color:var(--ac)}button.p{background:var(--ac);border-color:var(--ac);color:#fff}
 header{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 10px;background:var(--pn);border-bottom:1px solid var(--bd)}header b{margin-right:6px}
 #meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:5px;padding:5px 10px;background:var(--pn);border-bottom:1px solid var(--bd)}#meta input{width:100%}#bm{display:none}@media(max-width:700px){#meta{display:none}#meta.on{display:grid}#bm{display:inline-block}header{gap:4px;padding:5px 6px}header b{display:none}header button{padding:4px 6px}}
 #cv{flex:1;position:relative;overflow:hidden;background-image:radial-gradient(var(--bd) 1px,transparent 1px);background-size:20px 20px;touch-action:none;cursor:grab}
-#w{position:absolute;left:0;top:0;transform-origin:0 0}#sv{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}#sv .hit{pointer-events:stroke;cursor:pointer}
+#w{position:absolute;left:0;top:0;transform-origin:0 0}#sv{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}#sv .hit{pointer-events:stroke;cursor:pointer}#sv .lbl{pointer-events:all;cursor:pointer}
 .n{position:absolute;background:var(--pn);border:2px solid var(--bd);border-radius:8px;box-shadow:0 3px 10px #0005}.n.m{border-color:#ff6d00}
 .h{height:32px;display:flex;gap:4px;align-items:center;padding:3px 5px;border-radius:5px 5px 0 0;cursor:move;color:#fff;white-space:nowrap}.h input,.h select{padding:1px 4px;font-size:12px;background:#0003;color:#fff;border-color:#fff4;min-width:0}.h option{color:#111}.h input{font-weight:700}.g{font-size:17px;line-height:1;padding:2px 3px;cursor:move;opacity:.85;user-select:none;-webkit-user-select:none}.f{cursor:move}@media(pointer:coarse){.g{font-size:24px;padding:2px 6px}}
-.rw{height:28px;display:flex;position:relative;border-top:1px solid var(--bd)}.rw input{flex:1;width:50%;border:0;border-radius:0;background:transparent;padding:2px 9px;font-size:13px;min-width:0}.rw input+input{text-align:right;border-left:1px solid var(--bd)}
+.rw{height:28px;display:flex;position:relative;border-top:1px solid var(--ln)}.rw input{flex:1;width:50%;border:0;border-radius:0;background:transparent;padding:2px 9px;font-size:13px;min-width:0}.rw input+input{text-align:right;border-left:1px solid var(--ln)}
 .d{position:absolute;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#7a8597;border:2px solid var(--pn);cursor:crosshair;z-index:2}.d.l{left:-8px}.d.r{right:-8px}.d:hover{box-shadow:0 0 0 4px #3d8bff66}
 @media(pointer:coarse){.d{width:18px;height:18px;margin-top:-9px}.d.l{left:-11px}.d.r{right:-11px}}
 .f{display:flex;gap:4px;padding:3px 4px;border-top:1px solid var(--bd)}.f button{padding:0 6px;font-size:11px}.bad{outline:1px solid #ff5252}
@@ -130,12 +130,37 @@ function showCh(){
 // ---- dibujo
 const pt=e=>{const n=gn(e.n),i=n?n.rows.findIndex(r=>r.id===e.r):-1;return i<0?null:{x:n.x+(e.s==='r'?nw(n):0),y:n.y+2+HD+i*RH+RH/2}};
 function tubeSpan(t){return `<tspan fill="${FIBC[t]||'#fff'}" font-weight="bold"${t==='negro'?' stroke="#fff" stroke-width="2.5" paint-order="stroke"':''}>${esc(cap1(t))}</tspan>`}
-function cabSvg(){let o='';S.cables.forEach(c=>{const p=pt(c.a),q=pt(c.b);if(!p||!q)return;const col=(FC[c.cap]||[0,'#8a8f98'])[1],dx=Math.max(50,Math.abs(q.x-p.x)/2),
- d=`M${p.x},${p.y} C${p.x+(c.a.s==='r'?dx:-dx)},${p.y} ${q.x+(c.b.s==='r'?dx:-dx)},${q.y} ${q.x},${q.y}`,mx=(p.x+q.x)/2,my=(p.y+q.y)/2,lab=(c.cap||'').replace('Fo','f'),tb=big(c)&&c.tubo?c.tubo:'',lw=Math.ceil(Math.max(twf(lab+(tb?' tubo '+cap1(tb):''),11,1)*1.2+22,(lab.length+(tb?6+tb.length:0))*7.2+22));
- if(CM[c.id])o+=`<path d="${d}" fill="none" stroke="#ff6d00" stroke-width="8" opacity=".45"/>`;
- if(col==='#cfd3d8')o+=`<path d="${d}" fill="none" stroke="#8a8f98" stroke-width="5.5"/>`;
- o+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="3"/><path class="hit" data-c="${c.id}" d="${d}" fill="none" stroke="transparent" stroke-width="16"/><g transform="translate(${mx},${my})"><rect x="${-lw/2}" y="-9" width="${lw}" height="18" rx="4" fill="#10141c" stroke="${col}"/><text text-anchor="middle" y="4" font-size="11" font-family="Arial" fill="#fff">${lab}${tb?' tubo '+tubeSpan(tb):''}</text></g>`});return o}
+const gkey=c=>c.a.n<c.b.n?c.a.n+'|'+c.b.n:c.b.n+'|'+c.a.n,grpOf=c=>S.cables.filter(x=>gkey(x)===gkey(c));
+const capN=c=>parseInt(c.cap)||0,gcap=l=>l.reduce((m,c)=>capN(c)>capN(m)?c:m,l[0]).cap;
+function hull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(P.length<3)return P;const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+ for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+ for(let i=P.length-1;i>=0;i--){const p=P[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+ return lo.slice(0,-1).concat(up.slice(0,-1))}
+function geo(c){const p=pt(c.a),q=pt(c.b);if(!p||!q)return null;const dx=Math.max(50,Math.abs(q.x-p.x)/2),c1=[p.x+(c.a.s==='r'?dx:-dx),p.y],c2=[q.x+(c.b.s==='r'?dx:-dx),q.y],pts=[];
+ for(let k=0;k<=16;k++){const t=k/16,u=1-t;pts.push([u*u*u*p.x+3*u*u*t*c1[0]+3*u*t*t*c2[0]+t*t*t*q.x,u*u*u*p.y+3*u*u*t*c1[1]+3*u*t*t*c2[1]+t*t*t*q.y])}
+ return {d:`M${p.x},${p.y} C${c1} ${c2} ${q.x},${q.y}`,pts}}
+const fcol=c=>FIBC[c.fc]||'#7a8597';
+function cabSvg(){const G={};S.cables.forEach(c=>{const g=geo(c);if(g)(G[gkey(c)]=G[gkey(c)]||[]).push({c,...g})});let halo='',tube='',lines='',labs='';
+ Object.values(G).forEach(l=>{const cap=gcap(l.map(x=>x.c)),col=(FC[cap]||[0,'#8a8f98'])[1],hp=hull(l.flatMap(x=>x.pts));
+  halo+=`<path d="M${hp.map(v=>v[0].toFixed(1)+','+v[1].toFixed(1)).join(' L')} Z" fill="${col}" stroke="${col}" stroke-width="30" stroke-linejoin="round" stroke-linecap="round"/>`;
+  l.forEach(({c,d})=>{const tb=big(c)&&c.tubo?c.tubo:'',fc=fcol(c);
+   if(tb)tube+=`<path d="${d}" fill="none" stroke="${FIBC[tb]}" stroke-width="13" stroke-linecap="round"/>`;
+   if(CM[c.id])lines+=`<path d="${d}" fill="none" stroke="#ff6d00" stroke-width="8" opacity=".45"/>`;
+   if(c.fc==='blanco'||c.fc==='negro'||c.fc==='amarillo')lines+=`<path d="${d}" fill="none" stroke="${c.fc==='negro'?'#c9ced6':'#6b7686'}" stroke-width="5"/>`;
+   lines+=`<path d="${d}" fill="none" stroke="${fc}" stroke-width="3"/><path class="hit" data-c="${c.id}" d="${d}" fill="none" stroke="transparent" stroke-width="16"/>`});
+  const tubes=[...new Set(l.map(x=>big(x.c)&&x.c.tubo).filter(Boolean))],mid=l.map(x=>x.pts[8]),mx=mid.reduce((s,v)=>s+v[0],0)/mid.length,my=mid.reduce((s,v)=>s+v[1],0)/mid.length,
+   lab=(cap||'').replace('Fo','f')+(l.length>1?' ('+l.length+')':''),txt=lab+(tubes.length?' · tubo'+(tubes.length>1?'s':'')+' ':''),
+   lw=Math.ceil(Math.max(twf(txt+tubes.map(cap1).join(', '),11,1)*1.15+22,(txt.length+tubes.join(', ').length)*6.6+22));
+  labs+=`<g class="lbl" data-c="${l[0].c.id}" transform="translate(${mx.toFixed(1)},${my.toFixed(1)})"><rect x="${-lw/2}" y="-9" width="${lw}" height="18" rx="4" fill="#10141c" stroke="${col}" stroke-width="1.5"/><text text-anchor="middle" y="4" font-size="11" font-family="Arial" fill="#fff">${esc(txt)}${tubes.map(tubeSpan).join(', ')}</text></g>`});
+ return `<defs><filter id="fbA" filterUnits="userSpaceOnUse" x="-20000" y="-20000" width="60000" height="60000"><feGaussianBlur stdDeviation="9"/></filter><filter id="fbB" filterUnits="userSpaceOnUse" x="-20000" y="-20000" width="60000" height="60000"><feGaussianBlur stdDeviation="3.5"/></filter></defs>`+
+  `<g opacity=".28" filter="url(#fbA)">${halo}</g><g opacity=".7" filter="url(#fbB)">${tube}</g>${lines}${labs}`}
 const cables=()=>{$('sv').innerHTML=cabSvg();$('sv2').innerHTML=arrSvg()+'<path id="tmp" fill="none" stroke="currentColor" stroke-dasharray="4"/>'};
+const rowOf=e=>{const n=gn(e.n);return n&&n.rows.find(x=>x.id===e.r)},otherEnd=(c,n,r,s)=>(c.a.n===n&&c.a.r===r&&c.a.s===s)?c.b:c.a;
+function refreshCell(e){const n=gn(e.n),r=rowOf(e);if(!r)return;const el=document.querySelector(`input[data-r="${e.r}"][data-s="${e.s}"]`);if(el){el.style.cssText=cst(r,e.s);const nd=el.closest('.n');if(nd)nd.style.width=nw(n)+'px'}
+ const d=document.querySelector(`[data-d="${e.n}|${e.r}|${e.s}"]`);if(d)d.style.cssText=dc(n,r,e.s)}
+function syncFromCell(n,r,s,col){if(col&&!FIB.includes(col))return;const c=cabAt(n,r,s);if(!c)return;c.fc=col;const o=otherEnd(c,n,r,s),ro=rowOf(o);if(ro)ro[o.s+'c']=col;refreshCell({n,r,s});refreshCell(o)}
+function syncFromCable(c){if(!c.fc)return;[c.a,c.b].forEach(e=>{const r=rowOf(e);if(r)r[e.s+'c']=c.fc})}
+const colorWord=v=>{const w=String(v||'').toLowerCase().replace(/\*+/g,'').trim().replace('marron','marrón');return FIB.includes(w)?w:''};
 const dc=(n,r,s)=>{const c=cabAt(n.id,r.id,s);return c?`background:${FIBC[c.fc]||'#cfd3d8'}`:''};
 function nodeHtml(n){return `<div class="n${CM[n.id]?' m':''}" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${nw(n)}px"><div class="h" style="background:${hc(n)}"><span class="g" title="Arrastrar">⠿</span><select data-f="type"><option${n.type==='Empalme'?' selected':''}>Empalme</option><option${n.type==='CTO'?' selected':''}>CTO</option></select><input class="${reE.test(n.code)||reC.test(n.code)?'':'bad'}" data-f="code" placeholder="código" value="${esc(n.code)}" style="width:${codeW(n)}px"><select data-f="modelo">${models(n).map(m=>`<option${m===n.modelo?' selected':''}>${m}</option>`).join('')}</select></div>`+
  n.rows.map(r=>`<div class="rw"><i class="d l" data-d="${n.id}|${r.id}|l" style="${dc(n,r,'l')}"></i><input data-r="${r.id}" data-s="l" placeholder="entrada" value="${esc(r.l)}" style="${cst(r,'l')}"><input data-r="${r.id}" data-s="r" placeholder="salida" value="${esc(r.r)}" style="${cst(r,'r')}"><i class="d r" data-d="${n.id}|${r.id}|r" style="${dc(n,r,'r')}"></i></div>`).join('')+
@@ -229,7 +254,7 @@ function pEnd(e){P.delete(e.pointerId);if(pin){if(P.size<2)pin=null;con=dr=pan=a
  if(ad){const x=ad;ad=null;if(x.mv)sv();else if(x.m==='all'&&e.type==='pointerup')editAnn(x.a.id);return}
  if(con&&e.type==='pointerup'){const t=document.elementFromPoint(e.clientX,e.clientY),d=t&&t.closest&&t.closest('[data-d]');
   if(d){const[n,r,s]=d.dataset.d.split('|');if(!(n===con.n&&r===con.r&&s===con.s)){pu();const free=(a,b,c)=>S.cables.filter(x=>![x.a,x.b].some(p=>p.n===a&&p.r===b&&p.s===c));
-   S.cables=free(con.n,con.r,con.s);S.cables=free(n,r,s);S.cables.push({id:uid(),a:{n:con.n,r:con.r,s:con.s},b:{n,r,s},cap:'12Fo',fc:'',tubo:'',note:''});render();sv()}}else cables()}
+   S.cables=free(con.n,con.r,con.s);S.cables=free(n,r,s);const ra=rowOf(con),rb=rowOf({n,r}),c0=[ra&&ra[con.s+'c'],rb&&rb[s+'c']].find(v=>FIB.includes(v))||'',sib=S.cables.find(x=>gkey(x)===gkey({a:con,b:{n}}));const nc={id:uid(),a:{n:con.n,r:con.r,s:con.s},b:{n,r,s},cap:sib?sib.cap:'12Fo',fc:c0,tubo:'',note:''};S.cables.push(nc);syncFromCable(nc);render();sv()}}else cables()}
  else if(con)cables();
  if(dr&&dr.mv)sv();con=dr=pan=null}
 cv.addEventListener('pointerup',pEnd);cv.addEventListener('pointercancel',pEnd);
@@ -250,6 +275,7 @@ W$.addEventListener('input',e=>{const t=e.target;if(t.dataset.at){const a=ga(t.d
 W$.addEventListener('change',e=>{const t=e.target,nd=t.closest('.n');if(!nd)return;const n=gn(nd.dataset.n);
  if(t.tagName==='SELECT'){pu();n[t.dataset.f]=t.value;fixModel(n);render();sv();return}
  if(t.dataset.f==='code')t.classList.toggle('bad',!(reE.test(n.code)||reC.test(n.code)));
+ if(t.dataset.r){const r=n.rows.find(x=>x.id===t.dataset.r),cw=colorWord(t.value);if(r&&cw&&r[t.dataset.s+'c']!==cw){r[t.dataset.s+'c']=cw;syncFromCell(n.id,r.id,t.dataset.s,cw);refreshCell({n:n.id,r:r.id,s:t.dataset.s});cables();if(foc)markTc()}}
  CM=changeMap();nd.classList.toggle('m',!!CM[n.id]);sv()});
 W$.addEventListener('click',e=>{const aa=e.target.closest('[data-aa]');if(aa){annAct(aa.closest('.an').dataset.an,aa.dataset.aa);return}const c=e.target.closest('[data-c]');if(c){editCable(c.dataset.c);return}
  const b=e.target.closest('[data-a]');if(!b)return;const n=gn(b.closest('.n').dataset.n),a=b.dataset.a;
@@ -265,22 +291,22 @@ function tcAct(t){if(t.dataset.mode){tcm=t.dataset.mode;[...$('tc').querySelecto
 $('tc').addEventListener('touchend',e=>{if(!tcHit(e))return;e.preventDefault();tcAct(e.target)},{passive:false});
 function markTc(){if(!foc)return;const n=gn(foc.n),r=n&&n.rows.find(x=>x.id===foc.r),v=r?r[foc.s+tcm]||'':'';[...$('tc').querySelectorAll('[data-c]')].forEach(i=>i.style.outline=i.dataset.c===v?'3px solid #3d8bff':'')}
 $('tc').addEventListener('click',e=>{if(tcHit(e))tcAct(e.target)});
-function applyTc(c){if(!foc)return;const n=gn(foc.n),r=n&&n.rows.find(x=>x.id===foc.r);if(!r)return;pu();r[foc.s+tcm]=c;foc.el.style.cssText=cst(r,foc.s);
+function applyTc(c){if(!foc)return;const n=gn(foc.n),r=n&&n.rows.find(x=>x.id===foc.r);if(!r)return;pu();r[foc.s+tcm]=c;foc.el.style.cssText=cst(r,foc.s);if(tcm==='c')syncFromCell(foc.n,foc.r,foc.s,c);
  const nd=foc.el.closest('.n');nd.style.width=nw(n)+'px';cables();sv();markTc();if(document.activeElement!==foc.el)foc.el.focus({preventScroll:true})}
 function editCable(id){const c=S.cables.find(x=>x.id===id),m=document.createElement('div');let fc=c.fc,tb=c.tubo||'';m.className='md';
  const pal=(k,v)=>FIB.map(f=>`<i data-${k}="${f}" title="${f}" style="background:${FIBC[f]}${v===f?';outline:3px solid #3d8bff':''}"></i>`).join('');
- m.innerHTML=`<div class="bx"><b>Cable / fibra</b><label>Capacidad</label><select id="ec">${CABLES.map(v=>`<option${v===c.cap?' selected':''}>${v}</option>`).join('')}</select><div id="tbw"${big(c)?'':' hidden'}><label>Color del tubo</label><div class="pal" id="ptb">${pal('t',tb)}</div></div><label>Color de fibra</label><div class="pal" id="pfc">${pal('f',fc)}</div><label>Nota</label><input id="en" value="${esc(c.note)}"><div class="row"><button class="p" data-x="a">Aplicar</button><button data-x="e">Eliminar</button><button data-x="c">Cerrar</button></div></div>`;
+ m.innerHTML=`<div class="bx"><b>Cable / fibra</b><label>Capacidad del cable${grpOf(c).length>1?' (se aplica a sus '+grpOf(c).length+' fibras)':''}</label><select id="ec">${CABLES.map(v=>`<option${v===c.cap?' selected':''}>${v}</option>`).join('')}</select><div id="tbw"${big(c)?'':' hidden'}><label>Color del tubo</label><div class="pal" id="ptb">${pal('t',tb)}</div></div><label>Color de fibra</label><div class="pal" id="pfc">${pal('f',fc)}</div><label>Nota</label><input id="en" value="${esc(c.note)}"><div class="row"><button class="p" data-x="a">Aplicar</button><button data-x="e">Eliminar</button><button data-x="c">Cerrar</button></div></div>`;
  m.querySelector('#ec').onchange=e=>m.querySelector('#tbw').hidden=e.target.value==='12Fo';
  const mark=(box,k,v)=>[...m.querySelector(box).children].forEach(i=>i.style.outline=i.dataset[k]===v?'3px solid #3d8bff':'');
  m.onclick=e=>{const t=e.target;if(t.dataset.f){fc=t.dataset.f;mark('#pfc','f',fc)}else if(t.dataset.t){tb=t.dataset.t;mark('#ptb','t',tb)}
-  else if(t.dataset.x==='a'){pu();c.cap=m.querySelector('#ec').value;c.fc=fc;c.tubo=c.cap==='12Fo'?'':tb;c.note=m.querySelector('#en').value;m.remove();render();sv()}
+  else if(t.dataset.x==='a'){pu();const cp=m.querySelector('#ec').value;grpOf(c).forEach(x=>{x.cap=cp;if(cp==='12Fo')x.tubo=''});c.fc=fc;c.tubo=cp==='12Fo'?'':tb;c.note=m.querySelector('#en').value;syncFromCable(c);m.remove();render();sv()}
   else if(t.dataset.x==='e'){pu();S.cables=S.cables.filter(x=>x!==c);m.remove();render();sv()}
   else if(t.dataset.x==='c'||t===m)m.remove()};document.body.appendChild(m)}
 // ---- PDF
 const pa=c=>!c?'fill="#111"':c==='blanco'?'fill="#fff" stroke="#555" stroke-width="0.6" paint-order="stroke" font-weight="bold"':`fill="${FIBC[c]}" font-weight="bold"`;
 function svgEx(){let bx=[...S.nodes.map(n=>[n.x,n.y,n.x+nw(n),n.y+nh(n)]),...S.notes.map(a=>{const g=annGeom(a);return [g.x0,g.y0,g.x1,g.y1]})];if(!bx.length)bx=[[0,0,300,100]];const x0=Math.min(...bx.map(b=>b[0]))-30,y0=Math.min(...bx.map(b=>b[1]))-30,w=Math.max(Math.max(...bx.map(b=>b[2]))+30-x0,920),h=Math.max(...bx.map(b=>b[3]))+84-y0;let o=cabSvg().replace(/<path class="hit"[^>]*>/g,'');
  S.nodes.forEach(n=>{const c=hc(n),W=nw(n);o+=`<rect x="${n.x}" y="${n.y}" width="${W}" height="${nh(n)}" rx="8" fill="#ffffff" stroke="${CM[n.id]?'#ff6d00':c}" stroke-width="${CM[n.id]?3:2}"/><rect x="${n.x}" y="${n.y}" width="${W}" height="${HD}" rx="8" fill="${c}"/><text x="${n.x+8}" y="${n.y+21}" fill="#fff" font-size="13" font-weight="bold" font-family="Arial">${esc(n.code)} · ${n.type==='CTO'?'CTO ':''}${esc(n.modelo)}</text>`;
-  n.rows.forEach((r,i)=>{const y=n.y+2+HD+i*RH;o+=`${i%2===0?`<rect x="${n.x+1}" y="${y}" width="${W-2}" height="${RH}" fill="#e3e9f3"/>`:''}<line x1="${n.x}" x2="${n.x+W}" y1="${y}" y2="${y}" stroke="#ccd3de"/>${['l','r'].map(s=>r[s+'b']?`<rect x="${s==='l'?n.x:n.x+W/2}" y="${y}" width="${W/2}" height="${RH}" fill="${FIBC[r[s+'b']]}" fill-opacity="${r[s+'b']==='blanco'?1:.33}"/>`:'').join('')}<line x1="${n.x+W/2}" x2="${n.x+W/2}" y1="${y}" y2="${y+RH}" stroke="#ccd3de"/><text x="${n.x+9}" y="${y+18}" font-size="12" font-family="Arial" ${pa(r.lc)}>${esc(r.l)}</text><text x="${n.x+W-9}" y="${y+18}" font-size="12" font-family="Arial" ${pa(r.rc)} text-anchor="end">${esc(r.r)}</text>`;
+  n.rows.forEach((r,i)=>{const y=n.y+2+HD+i*RH;o+=`${i%2===0?`<rect x="${n.x+1}" y="${y}" width="${W-2}" height="${RH}" fill="#e3e9f3"/>`:''}<line x1="${n.x}" x2="${n.x+W}" y1="${y}" y2="${y}" stroke="#8f9bb0"/>${['l','r'].map(s=>r[s+'b']?`<rect x="${s==='l'?n.x:n.x+W/2}" y="${y}" width="${W/2}" height="${RH}" fill="${FIBC[r[s+'b']]}" fill-opacity="${r[s+'b']==='blanco'?1:.33}"/>`:'').join('')}<line x1="${n.x+W/2}" x2="${n.x+W/2}" y1="${y}" y2="${y+RH}" stroke="#8f9bb0"/><text x="${n.x+9}" y="${y+18}" font-size="12" font-family="Arial" ${pa(r.lc)}>${esc(r.l)}</text><text x="${n.x+W-9}" y="${y+18}" font-size="12" font-family="Arial" ${pa(r.rc)} text-anchor="end">${esc(r.r)}</text>`;
    ['l','r'].forEach(s=>{const k=cabAt(n.id,r.id,s);if(k)o+=`<circle cx="${n.x+(s==='r'?W:0)}" cy="${y+RH/2}" r="5" fill="${FIBC[k.fc]||'#cfd3d8'}" stroke="#333"/>`})})});
  o+=annSvg()+arrSvg(true);
  o+=`<text x="${x0+30}" y="${y0+h-38}" font-size="11" font-family="Arial" fill="#445">Cables:</text>`+Object.keys(FC).map((k,i)=>`<rect x="${x0+80+i*92}" y="${y0+h-46}" width="22" height="8" rx="3" fill="${FC[k][1]}" stroke="#8a8f98"/><text x="${x0+106+i*92}" y="${y0+h-38}" font-size="11" font-family="Arial" fill="#445">${k}</text>`).join('');
