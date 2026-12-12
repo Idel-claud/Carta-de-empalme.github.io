@@ -152,10 +152,13 @@ function cabSvg(){const G={},ord=[];S.cables.forEach(c=>{const k=gkey(c);if(!G[k
    bs:F[0].s.n+'|'+(ds>0?'r':'l'),be:F[0].e.n+'|'+(de>0?'r':'l')})});
  // 2ª pasada: los troncales que salen del mismo lado de un elemento se reparten sin solaparse, ordenados por su destino
  const B={};T.filter(t=>!t.one).forEach(t=>{(B[t.bs]=B[t.bs]||[]).push([t,'S']);(B[t.be]=B[t.be]||[]).push([t,'E'])});
- Object.values(B).forEach(L=>{if(L.length<2)return;const oy=([t,w])=>w==='S'?t.Ey:t.Sy,ay=([t,w])=>w==='S'?t.Sy:t.Ey;L.sort((a,b)=>oy(a)-oy(b));
-  const gapY=14,tot=L.reduce((s,[t])=>s+t.tw,0)+gapY*(L.length-1);let y=L.reduce((s,x)=>s+ay(x),0)/L.length-tot/2;
+ Object.values(B).forEach(L=>{if(L.length<2)return;const get=([t,w])=>w==='S'?t.Sy:t.Ey;
+  // cada troncal arranca a la altura de sus propias fibras; solo se separa lo justo si dos se tocarían
+  L.sort((a,b)=>get(a)-get(b));const raw=L.map(get),Y=raw.slice(),gapY=18;
+  for(let k=1;k<L.length;k++)Y[k]=Math.max(raw[k],Y[k-1]+(L[k-1][0].tw+L[k][0].tw)/2+gapY);
+  const sh=Y.reduce((s,y,k)=>s+(y-raw[k]),0)/L.length;
   const xs=L.map(([t,w])=>w==='S'?t.Sx:t.Ex),dir=L[0][1]==='S'?L[0][0].ds:L[0][0].de,X=dir>0?Math.max(...xs):Math.min(...xs);
-  L.forEach(([t,w])=>{const c=y+t.tw/2;if(w==='S'){t.Sy=c;t.Sx=X}else{t.Ey=c;t.Ex=X}y+=t.tw+gapY})});
+  L.forEach(([t,w],k)=>{const y=Y[k]-sh;if(w==='S'){t.Sy=y;t.Sx=X}else{t.Ey=y;t.Ex=X}})});
  let halo='',tube='',trunks='',lines='',labs='';
  T.forEach(({gi,cap,col,F,one,ds,de,Sx,Ex,Sy,Ey,sp,tw})=>{const trunk=`M${Sx.toFixed(1)},${Sy.toFixed(1)} `+bzh(Sx,Sy,ds,Ex,Ey,de);
   F.forEach((f,i)=>{const off=one?0:(i-(F.length-1)/2)*sp,c=f.c,tb=big(c)&&c.tubo?c.tubo:'',fc=fcol(c);
