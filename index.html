@@ -50,11 +50,19 @@ header{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 10px;b
 #refp .grid{display:flex;flex-wrap:wrap;gap:3px 10px}#refp .note{font-size:11px;color:var(--mu);margin-top:3px}
 #refp input{width:70px;padding:2px 5px}
 .n .rw:nth-child(odd of .rw){background:var(--zb)}
+.stb{font-size:11px;padding:0 5px;border-radius:9px;border:1px solid #fff6;background:#0003;color:#fff;flex:0 0 auto;line-height:18px}.stb.st-fus{background:#2e7d32}.stb.st-med{background:#0d47a1}
+.n.hl{box-shadow:0 0 0 4px #ffb300,0 0 26px #ffb300}#q{width:130px}#prog{font-size:12px;color:var(--mu);white-space:nowrap}#bwr.on{background:#fff3e0;border-color:#fb8c00;color:#b45300}
+.k-n img{display:block;width:100%;border-radius:2px;margin:2px 0 3px}
+.lock #w input,.lock #w textarea,.lock #w select,.lock #w button,.lock #w .d{pointer-events:none}.lock .an .tb,.lock .rz,.lock .n .f{display:none}.lock #w .g{visibility:hidden}#blk.on{background:#ffe0b2;border-color:#fb8c00;color:#8a4a00}
+.md.ro .pal,.md.ro select,.md.ro input{pointer-events:none;opacity:.85}.md.ro [data-x="a"],.md.ro [data-x="e"]{display:none}
+.wl div{padding:6px 8px;border:1px solid var(--bd);border-radius:7px;margin:5px 0;cursor:pointer}.wl div:hover{border-color:var(--ac)}.wl small{color:var(--mu)}
+.pl .it{display:flex;gap:6px;align-items:center;border:1px solid var(--bd);border-radius:8px;padding:6px 8px;margin:6px 0}.pl .it.cur{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}.pl .it b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl .it small{color:var(--mu);white-space:nowrap}.pl button{padding:2px 7px;font-size:12px}
+#bmore{display:none}@media(max-width:700px){header .x2{display:none}header.more .x2{display:inline-block}#bmore{display:inline-block}#q{width:110px}header b{display:none}}
 </style></head><body>
-<header><b>📡 Cartas de empalme</b><button onclick="addNode('Empalme')">+ Empalme</button><button onclick="addNode('CTO')">+ CTO</button><button onclick="undo()">↶</button><button onclick="redo()">↷</button><button onclick="zoom(1.25)">＋</button><button onclick="zoom(.8)">－</button><button onclick="fit()">Ajustar</button>
-<button id="bm" onclick="$('meta').classList.toggle('on');setTimeout(fit,50)">Datos ▾</button><button id="bt" onclick="$('tools').classList.toggle('on')">✎ Anotar ▾</button><button id="bch" onclick="showCh()" hidden>Cambios</button><button id="bth" onclick="setTheme(TH[(TH.indexOf(th)+1)%3])" title="Modo claro / oscuro">🌓 Auto</button>
-<button onclick="saveJ()">Guardar JSON</button><button onclick="$('fj').click()">Cargar JSON</button><button onclick="if(confirm('¿Cargar el ejemplo? Se pierde el trabajo actual.'))load(example())">Ejemplo</button>
-<button id="inst" class="p" hidden>⬇ Instalar</button><button class="p" onclick="pdf()">Exportar PDF</button><button id="brf" onclick="refOpen(1)" title="Divisores, cables y código de colores">☰ Divisores y cables</button><span id="fcs"></span><input id="fj" type="file" accept=".json" hidden onchange="rd(this)"></header>
+<header><b>📡 Cartas de empalme</b><button onclick="newNode('Empalme')">+ Empalme</button><button onclick="newNode('CTO')">+ CTO</button><button onclick="undo()">↶</button><button onclick="redo()">↷</button><button class="x2" onclick="zoom(1.25)">＋</button><button class="x2" onclick="zoom(.8)">－</button><button onclick="fit()">Ajustar</button>
+<button class="x2" id="bm" onclick="$('meta').classList.toggle('on');setTimeout(fit,50)">Datos ▾</button><button class="x2" id="bt" onclick="$('tools').classList.toggle('on')">✎ Anotar ▾</button><button id="bch" onclick="showCh()" hidden>Cambios</button><button class="x2" id="bth" onclick="setTheme(TH[(TH.indexOf(th)+1)%3])" title="Modo claro / oscuro">🌓 Auto</button>
+<button class="x2" onclick="saveJ()">Guardar JSON</button><button class="x2" onclick="$('fj').click()">Cargar JSON</button><button class="x2" onclick="projOpen()" title="Cartas guardadas en este dispositivo">📁 Cartas</button>
+<button id="inst" class="p" hidden>⬇ Instalar</button><input id="q" type="search" placeholder="🔍 Buscar código" title="Escribe un código o texto y pulsa Intro"><button class="x2" id="bwr" onclick="showWarn()" title="Avisos de la carta">⚠ Avisos</button><button class="x2" id="blk" onclick="toggleLock()" title="Bloquear para consultar sin mover nada">🔓 Editar</button><span id="prog" class="x2"></span><button id="bmore" onclick="document.querySelector('header').classList.toggle('more');this.textContent=document.querySelector('header').classList.contains('more')?'✕ Menos':'⋯ Más'">⋯ Más</button><button class="p" onclick="pdf()">Exportar PDF</button><button id="bsh" class="p" onclick="pdf(1)" hidden>📤 Compartir</button><button class="x2" id="brf" onclick="refOpen(1)" title="Divisores, cables y código de colores">☰ Divisores y cables</button><span id="fcs"></span><input id="fj" type="file" accept=".json" hidden onchange="rd(this)"><input id="fph" type="file" accept="image/*" capture="environment" hidden></header>
 <div id="refov" onclick="refOpen(0)"></div><div id="refp"></div>
 <div id="tools"><span>Anotar:</span><button onclick="addAnn('t')">T Texto</button><button onclick="addAnn('b')">▭ Cuadro de texto</button><button onclick="addAnn('n')">🗒 Nota</button><button onclick="addAnn('a')">➜ Flecha</button><button onclick="addAnn('l')">╱ Línea</button><button onclick="addAnn('g')">▦ Leyenda</button></div>
 <div id="meta"><input data-m="title" placeholder="Título"><input data-m="pon" placeholder="PON (ALCOBENDASA1.1)"><input data-m="arbol" placeholder="Árbol"><input data-m="zone" placeholder="Zona / esquema"><input data-m="fus" placeholder="Fusionador"><input data-m="rev" placeholder="Revisión"><input data-m="date" placeholder="Fecha"></div>
@@ -77,7 +85,7 @@ const cabAt=(n,r,s)=>S.cables.find(c=>[c.a,c.b].some(p=>p.n===n&&p.r===r&&p.s===
 const MCX=(()=>{try{return document.createElement('canvas').getContext('2d')}catch(e){return null}})();
 const tw=(t,b)=>{if(!MCX)return String(t||'').length*(b?8:7.5);MCX.font=(b?'bold ':'')+'13px system-ui,sans-serif';return MCX.measureText(String(t||'')).width};
 const codeW=n=>Math.max(80,tw(n.code||'código',1)*1.1+28);
-function nw(n){const cell=Math.max(70,...n.rows.flatMap(r=>[tw(r.l,!!r.lc),tw(r.r,!!r.rc)]))+24,head=10+(window.matchMedia&&matchMedia('(pointer:coarse)').matches?40:24)+tw(n.type)+34+codeW(n)+tw(n.modelo)+34+14;return Math.ceil(Math.max(200,head,cell*2+4))}
+function nw(n){const cell=Math.max(70,...n.rows.flatMap(r=>[tw(r.l,!!r.lc),tw(r.r,!!r.rc)]))+24,head=10+(window.matchMedia&&matchMedia('(pointer:coarse)').matches?40:24)+30+tw(n.type)+34+codeW(n)+tw(n.modelo)+34+14;return Math.ceil(Math.max(200,head,cell*2+4))}
 const nh=n=>HD+n.rows.length*RH+4;
 const bgs=b=>b?`background:${FIBC[b]}${b==='blanco'?'':'55'};`:'',cst=(r,s)=>cs(r[s+'c'])+bgs(r[s+'b']);let tcm='c';
 const cs=c=>c?`color:${FIBC[c]};font-weight:600;${c==='negro'?'text-shadow:0 0 3px #fff':c==='blanco'?'text-shadow:0 0 3px #000':''}`:'';
@@ -92,11 +100,16 @@ function example(){
 const snap=()=>JSON.stringify({nodes:S.nodes,cables:S.cables,notes:S.notes});
 function pu(){H.push(snap());if(H.length>60)H.shift();Rd=[]}
 function rs(o){S.nodes=o.nodes;S.cables=o.cables;S.notes=o.notes||[];render();sv()}
-function undo(){if(H.length){Rd.push(snap());rs(JSON.parse(H.pop()))}}
-function redo(){if(Rd.length){H.push(snap());rs(JSON.parse(Rd.pop()))}}
-function sv(){cb();try{localStorage.setItem('cfusion',JSON.stringify(S))}catch(e){}}
+function undo(){if(LOCK)return;if(H.length){Rd.push(snap());rs(JSON.parse(H.pop()))}}
+function redo(){if(LOCK)return;if(Rd.length){H.push(snap());rs(JSON.parse(Rd.pop()))}}
+let quotaWarned=false;
+function projName(d){return [d.pon,d.arbol].filter(Boolean).join(' · ')||d.zone||d.title||'Carta sin nombre'}
+function idxGet(){try{return JSON.parse(localStorage.getItem('cf-idx')||'[]')}catch(e){return []}}
+function idxSet(l){try{localStorage.setItem('cf-idx',JSON.stringify(l))}catch(e){}}
+function sv(){cb();status();if(!S.pid)S.pid=uid();try{localStorage.setItem('cf-p-'+S.pid,JSON.stringify(S));const l=idxGet().filter(x=>x.id!==S.pid);l.unshift({id:S.pid,name:projName(S),date:new Date().toISOString()});idxSet(l);localStorage.setItem('cf-cur',S.pid)}
+ catch(e){if(!quotaWarned){quotaWarned=true;alert('La memoria del dispositivo para la app está llena. Guarda esta carta en JSON y elimina cartas antiguas o fotos desde 📁 Cartas.')}}}
 function saveJ(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download=(S.pon||S.zone||'carta')+'.json';a.click()}
-function rd(i){const r=new FileReader();r.onload=()=>{try{load(JSON.parse(r.result))}catch(e){alert('Archivo no válido')}i.value=''};r.readAsText(i.files[0])}
+function rd(i){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);d.pid=uid();load(d)}catch(e){alert('Archivo no válido')}i.value=''};r.readAsText(i.files[0])}
 function load(d){if(!d||!Array.isArray(d.nodes)||!Array.isArray(d.cables))throw new Error('formato');S=d;S.mot=S.mot||{};S.notes=S.notes||[];S.nodes.forEach(fixModel);H=[];Rd=[];document.querySelectorAll('[data-m]').forEach(i=>i.value=S[i.dataset.m]||'');render();fit();sv()}
 $('meta').oninput=e=>{S[e.target.dataset.m]=e.target.value;sv()};
 // ---- cambios respecto a la original
@@ -144,35 +157,37 @@ const bzh=(x1,y1,d1,x2,y2,d2)=>{const m=Math.max(18,Math.abs(x2-x1)/2);return `C
 // ---- cables: fibras individuales + llaves discontinuas de cable y de tubo en el lado de salida
 function cabNums(){const m={};let n=0;S.cables.forEach(c=>{const k=gkey(c);if(!m[k])m[k]=++n});return m}
 function bracketRuns(){const runs=[],num=cabNums();
- S.nodes.forEach(n=>{let cur=null;const W=nw(n);
-  n.rows.forEach((r,i)=>{const c=cabAt(n.id,r.id,'r'),k=c?gkey(c):null;
-   if(c&&cur&&cur.k===k)cur.rows.push({i,c});else{cur=c?{n,W,k,num:num[k],rows:[{i,c}]}:null;if(cur)runs.push(cur)}})});
- runs.forEach(R=>{const l=grpOf(R.rows[0].c);R.cap=gcap(l);R.col=(FC[R.cap]||[0,'#8a8f98'])[1];const c0=R.rows[0].c,o=c0.a.n===R.n.id&&c0.a.s==='r'?c0.b:c0.a,d=gn(o.n);R.to=d?d.code||'(sin código)':'?';
-  const ex=R.n.x+R.W,gaps=R.rows.map(({c})=>{const e=c.a.n===R.n.id&&c.a.s==='r'?c.b:c.a,q=pt(e);return q?q.x-ex:400});R.gap=Math.min(...gaps);
-  R.small=R.gap<110;R.XT=ex+16;R.XC=ex+Math.round(Math.min(108,Math.max(44,R.gap*.42)));R.XS=R.small?ex:R.XC+18});
+ S.nodes.forEach(n=>{const W=nw(n);['r','l'].forEach(sd=>{let cur=null;
+  n.rows.forEach((r,i)=>{const c=cabAt(n.id,r.id,sd),k=c?gkey(c):null;
+   if(c&&cur&&cur.k===k)cur.rows.push({i,c});else{cur=c?{n,W,sd,k,num:num[k],rows:[{i,c}]}:null;if(cur)runs.push(cur)}})})});
+ runs.forEach(R=>{const l=grpOf(R.rows[0].c);R.cap=gcap(l);R.col=(FC[R.cap]||[0,'#8a8f98'])[1];R.dir=R.sd==='r'?1:-1;R.edge=R.sd==='r'?R.n.x+R.W:R.n.x;
+  const far=c=>c.a.n===R.n.id&&c.a.s===R.sd?c.b:c.a,d=gn(far(R.rows[0].c).n);R.to=d?d.code||'(sin código)':'?';
+  R.gap=Math.min(...R.rows.map(({c})=>{const q=pt(far(c));return q?R.dir*(q.x-R.edge):400}));
+  const out=R.sd==='r',off=out?Math.round(Math.min(104,Math.max(44,R.gap*.32))):Math.round(Math.min(46,Math.max(22,R.gap*.12)));R.small=R.gap<110;R.XT=R.edge+R.dir*(out?16:10);R.XC=R.edge+R.dir*off;R.XS=R.small?R.edge:R.XC+R.dir*(out?16:4)});
  return runs}
-function cabSvg(){const runs=bracketRuns(),xs={};runs.forEach(R=>R.rows.forEach(({c})=>xs[c.id]=R.XS));let tube='',lines='',brk='',labs='';
- S.cables.forEach(c=>{const p0=pt(c.a),q0=pt(c.b);if(!p0||!q0)return;
-  // se dibuja siempre desde el extremo con llave (lado de salida)
-  const fromA=xs[c.id]!=null&&c.a.s==='r'&&!(c.b.s==='r'&&xs[c.id]!=null&&false),p=fromA||c.a.s==='r'?p0:q0,q=p===p0?q0:p0,ep=p===p0?c.a:c.b,eq=p===p0?c.b:c.a,dp=ep.s==='r'?1:-1,dq=eq.s==='r'?1:-1;
-  const sx=ep.s==='r'&&xs[c.id]!=null?xs[c.id]:p.x,m=Math.max(40,Math.abs(q.x-sx)/2);
-  const d=`M${p.x},${p.y} H${sx} C${sx+dp*m},${p.y} ${q.x+dq*m},${q.y} ${q.x},${q.y}`,tb=big(c)&&c.tubo?c.tubo:'',fc=fcol(c);
-  if(tb)tube+=`<path d="${d}" fill="none" stroke="${FIBC[tb]}" stroke-width="12" stroke-linecap="round"/>`;
+function cabSvg(){const runs=bracketRuns(),xs={},num=cabNums();runs.forEach(R=>R.rows.forEach(({i})=>xs[R.n.id+'|'+R.n.rows[i].id+'|'+R.sd]=R.XS));
+ const ek=e=>e.n+'|'+e.r+'|'+e.s;let band={},lines='',brk='',labs='';
+ S.cables.forEach(c=>{const pa=pt(c.a),pb=pt(c.b);if(!pa||!pb)return;
+  const st=c.a.s==='r'||c.b.s!=='r'?c.a:c.b,en=st===c.a?c.b:c.a,p=st===c.a?pa:pb,q=st===c.a?pb:pa,dp=st.s==='r'?1:-1,dq=en.s==='r'?1:-1;
+  const sx=xs[ek(st)]??p.x,qx=xs[ek(en)]??q.x,m=Math.max(40,Math.abs(qx-sx)/2);
+  const d=`M${p.x},${p.y} H${sx} C${sx+dp*m},${p.y} ${qx+dq*m},${q.y} ${qx},${q.y} H${q.x}`,tb=big(c)&&c.tubo?c.tubo:'',fc=fcol(c);
+  if(tb){const bk2=gkey(c)+'|'+tb;(band[bk2]=band[bk2]||{tb,d:[]}).d.push(d);lines+=`<path d="${d}" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/>`}
   if(CM[c.id])lines+=`<path d="${d}" fill="none" stroke="#ff6d00" stroke-width="8" opacity=".45"/>`;
-  if(c.fc==='blanco'||c.fc==='negro'||c.fc==='amarillo')lines+=`<path d="${d}" fill="none" stroke="${c.fc==='negro'?'#c9ced6':'#6b7686'}" stroke-width="5"/>`;
+  if(!tb&&(c.fc==='blanco'||c.fc==='negro'||c.fc==='amarillo'))lines+=`<path d="${d}" fill="none" stroke="${c.fc==='negro'?'#c9ced6':'#6b7686'}" stroke-width="5"/>`;
   lines+=`<path d="${d}" fill="none" stroke="${fc}" stroke-width="2.8"/><path class="hit" data-c="${c.id}" d="${d}" fill="none" stroke="transparent" stroke-width="14"/>`});
- const yOf=(R,i)=>R.n.y+2+HD+i*RH,bk=(x,y1,y2,col,w,lw)=>`<path d="M${x-w},${y1} H${x} V${y2} H${x-w}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-dasharray="6 4" stroke-linecap="round"/>`;
- runs.forEach(R=>{const y1=yOf(R,R.rows[0].i)+3,y2=yOf(R,R.rows[R.rows.length-1].i)+RH-3,ex=R.n.x+R.W;
-  if(R.small){// sin hueco para llaves: solo una etiqueta pequeña encima del cable
-   const t=`C${R.num} · ${(R.cap||'').replace('Fo','f')}`,w=Math.ceil(twf(t,10,1)*1.12+14),c0=R.rows[0].c,e=c0.a.n===R.n.id&&c0.a.s==='r'?c0.b:c0.a,q=pt(e),mx=(ex+(q?q.x:ex+60))/2;
+ const bands=Object.values(band).map(b=>`<g opacity="${b.tb==='blanco'?.9:.5}">${b.d.map(d=>`<path d="${d}" fill="none" stroke="${b.tb==='blanco'?'#d5d9df':FIBC[b.tb]}" stroke-width="${RH+3}" stroke-linecap="butt"/>`).join('')}</g>`).join('');
+ const yOf=(R,i)=>R.n.y+2+HD+i*RH,hl=(x0,x1,y1,y2,col,lw)=>`<path d="M${x0},${y1} H${x1} M${x0},${y2} H${x1}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-dasharray="6 4" stroke-linecap="round"/>`;
+ runs.forEach(R=>{const y1=yOf(R,R.rows[0].i)+1.5,y2=yOf(R,R.rows[R.rows.length-1].i)+RH-1.5,out=R.sd==='r';
+  if(R.small){if(!out)return;const t=`C${R.num} · ${(R.cap||'').replace('Fo','f')}`,w=Math.ceil(twf(t,10,1)*1.12+14),c0=R.rows[0].c,e=c0.a.n===R.n.id&&c0.a.s==='r'?c0.b:c0.a,q=pt(e),mx=(R.edge+(q?q.x:R.edge+60))/2;
    labs+=`<g class="lbl" data-c="${c0.id}" transform="translate(${mx.toFixed(1)},${(y1-9).toFixed(1)})"><rect x="${-w/2}" y="-8" width="${w}" height="16" rx="8" fill="${R.col}"/><text y="3.5" font-size="10" font-weight="bold" font-family="Arial" fill="#fff" text-anchor="middle">${esc(t)}</text></g>`;return}
-  brk+=bk(R.XC,y1,y2,R.col,R.XC-ex-6,2.6);
-  const t=`C${R.num} · ${(R.cap||'').replace('Fo','f')} → ${R.to}`,w=Math.ceil(Math.max(twf(t,11,1)*1.12+18,t.length*6.4+18)),cy=(y1+y2)/2;
-  labs+=`<g class="lbl" data-c="${R.rows[0].c.id}" transform="translate(${R.XC+6},${cy.toFixed(1)})"><title>${esc('Cable '+R.cap+' · '+grpOf(R.rows[0].c).length+' fibras · '+R.n.code+' → '+R.to)}</title><rect x="0" y="-10" width="${w}" height="20" rx="10" fill="${R.col}"/><text x="${w/2}" y="4" font-size="11" font-weight="bold" font-family="Arial" fill="#fff" text-anchor="middle">${esc(t)}</text></g>`;
-  if(capN({cap:R.cap})>12){let s=null;const flush=()=>{if(!s||!s.tb)return;const a=yOf(R,s.i0)+5,b=yOf(R,s.i1)+RH-5,col=FIBC[s.tb],tw=Math.ceil(twf('Tubo '+cap1(s.tb),10.5,1)*1.1+28);
-    brk+=bk(R.XT,a,b,col,9,2.2);labs+=`<g class="lbl" data-c="${s.c}" transform="translate(${R.XT+5},${((a+b)/2).toFixed(1)})"><rect x="0" y="-9" width="${tw}" height="18" rx="9" fill="#fff" stroke="${col}" stroke-width="1.8"/><circle cx="10" cy="0" r="4.5" fill="${col}" stroke="#0003"/><text x="19" y="4" font-size="10.5" font-weight="bold" font-family="Arial" fill="${['amarillo','blanco'].includes(s.tb)?'#555':col}">Tubo ${esc(cap1(s.tb))}</text></g>`};
+  brk+=hl(R.edge+R.dir*6,R.XC,y1,y2,R.col,2.6);
+  if(out){const t=`C${R.num} · ${(R.cap||'').replace('Fo','f')} → ${R.to}`,w=Math.ceil(Math.max(twf(t,11,1)*1.12+18,t.length*6.4+18)),cy=(y1+y2)/2;
+   labs+=`<g class="lbl" data-c="${R.rows[0].c.id}" transform="translate(${R.XC+6},${cy.toFixed(1)})"><title>${esc('Cable '+R.cap+' · '+grpOf(R.rows[0].c).length+' fibras · '+R.n.code+' → '+R.to)}</title><rect x="0" y="-10" width="${w}" height="20" rx="10" fill="${R.col}"/><text x="${w/2}" y="4" font-size="11" font-weight="bold" font-family="Arial" fill="#fff" text-anchor="middle">${esc(t)}</text></g>`}
+  if(capN({cap:R.cap})>12){let s=null;const flush=()=>{if(!s||!s.tb)return;const a=yOf(R,s.i0)+5,b=yOf(R,s.i1)+RH-5,col=FIBC[s.tb];
+    brk+=hl(R.edge+R.dir*6,out?R.XT+R.dir*14:R.edge+R.dir*Math.max(12,Math.abs(R.XC-R.edge)*.55),a,b,s.tb==='blanco'?'#8a94a3':col,2.2);
+    if(out){const tw=Math.ceil(twf('Tubo '+cap1(s.tb),10.5,1)*1.1+28);labs+=`<g class="lbl" data-c="${s.c}" transform="translate(${R.XT+5},${((a+b)/2).toFixed(1)})"><rect x="0" y="-9" width="${tw}" height="18" rx="9" fill="#fff" stroke="${col}" stroke-width="1.8"/><circle cx="10" cy="0" r="4.5" fill="${col}" stroke="#0003"/><text x="19" y="4" font-size="10.5" font-weight="bold" font-family="Arial" fill="${['amarillo','blanco'].includes(s.tb)?'#555':col}">Tubo ${esc(cap1(s.tb))}</text></g>`}};
    R.rows.forEach(({i,c})=>{const tb=c.tubo||'';if(s&&s.tb===tb&&s.i1===i-1)s.i1=i;else{flush();s={tb,i0:i,i1:i,c:c.id}}});flush()}});
- return `<defs><filter id="fbB" filterUnits="userSpaceOnUse" x="-20000" y="-20000" width="60000" height="60000"><feGaussianBlur stdDeviation="3.5"/></filter></defs><g opacity=".7" filter="url(#fbB)">${tube}</g>${lines}${brk}${labs}`}
+ return `${bands}${lines}${brk}${labs}`}
 // reordenar filas: las fibras de cada cable seguidas y, dentro de cada cable, agrupadas por tubo
 function groupRows(n){const gk={},tk={};let g=0,t=0;const key=r=>{const c=cabAt(n.id,r.id,'r');if(!c)return [1e9,0];const k=gkey(c),tb=c.tubo||'';if(gk[k]==null)gk[k]=g++;if(tk[k+'|'+tb]==null)tk[k+'|'+tb]=t++;return [gk[k],tk[k+'|'+tb]]};
  const ks=n.rows.map((r,i)=>[...key(r),i,r]);ks.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);return ks.map(x=>x[3])}
@@ -184,9 +199,9 @@ function syncFromCell(n,r,s,col){if(col&&!FIB.includes(col))return;const c=cabAt
 function syncFromCable(c){if(!c.fc)return;[c.a,c.b].forEach(e=>{const r=rowOf(e);if(r)r[e.s+'c']=c.fc})}
 const colorWord=v=>{const w=String(v||'').toLowerCase().replace(/\*+/g,'').trim().replace('marron','marrón');return FIB.includes(w)?w:''};
 const dc=(n,r,s)=>{const c=cabAt(n.id,r.id,s);return c?`background:${FIBC[c.fc]||'#cfd3d8'}`:''};
-function nodeHtml(n){return `<div class="n${CM[n.id]?' m':''}" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${nw(n)}px"><div class="h" style="background:${hc(n)}"><span class="g" title="Arrastrar">⠿</span><select data-f="type"><option${n.type==='Empalme'?' selected':''}>Empalme</option><option${n.type==='CTO'?' selected':''}>CTO</option></select><input class="${reE.test(n.code)||reC.test(n.code)?'':'bad'}" data-f="code" placeholder="código" value="${esc(n.code)}" style="width:${codeW(n)}px"><select data-f="modelo">${models(n).map(m=>`<option${m===n.modelo?' selected':''}>${m}</option>`).join('')}</select></div>`+
+function nodeHtml(n){return `<div class="n${CM[n.id]?' m':''}" data-n="${n.id}" style="left:${n.x}px;top:${n.y}px;width:${nw(n)}px"><div class="h" style="background:${hc(n)}"><span class="g" title="Arrastrar">⠿</span><button class="stb st-${n.st||'p'}" data-a="st" title="${STL[n.st||'']}">${STI[n.st||'']}</button><select data-f="type"><option${n.type==='Empalme'?' selected':''}>Empalme</option><option${n.type==='CTO'?' selected':''}>CTO</option></select><input class="${reE.test(n.code)||reC.test(n.code)?'':'bad'}" data-f="code" placeholder="código" value="${esc(n.code)}" style="width:${codeW(n)}px"><select data-f="modelo">${models(n).map(m=>`<option${m===n.modelo?' selected':''}>${m}</option>`).join('')}</select></div>`+
  n.rows.map(r=>`<div class="rw"><i class="d l" data-d="${n.id}|${r.id}|l" style="${dc(n,r,'l')}"></i><input data-r="${r.id}" data-s="l" placeholder="entrada" value="${esc(r.l)}" style="${cst(r,'l')}"><input data-r="${r.id}" data-s="r" placeholder="salida" value="${esc(r.r)}" style="${cst(r,'r')}"><i class="d r" data-d="${n.id}|${r.id}|r" style="${dc(n,r,'r')}"></i></div>`).join('')+
- '<div class="f"><button data-a="+">+ fila</button><button data-a="-">− fila</button><button data-a="g" title="Ordena las filas para que las fibras de cada cable y de cada tubo queden seguidas">⇅ Agrupar</button><button data-a="x">✕ elemento</button></div></div>'}
+ '<div class="f"><button data-a="+">+ fila</button><button data-a="-">− fila</button><button data-a="dg" title="Rellenar una columna con el código de colores DIGI">🎨 DIGI</button><button data-a="du" title="Duplicar elemento">⧉</button><button data-a="x">✕ elemento</button></div></div>'}
 // ---- anotaciones: texto, cuadro, nota, flecha, línea, leyenda
 const ga=id=>S.notes.find(a=>a.id===id),isL=a=>a.k==='a'||a.k==='l';
 const twf=(t,fs,b)=>{if(!MCX)return String(t||'').length*fs*.58;MCX.font=(b?'bold ':'')+fs+'px system-ui,sans-serif';return MCX.measureText(String(t||'')).width};
@@ -197,12 +212,12 @@ function legendItems(){const caps=[...new Set(S.cables.map(c=>c.cap).filter(Bool
  return [...caps.map(c=>({l:'Cable '+c,col:(FC[c]||[0,'#8a8f98'])[1],t:'c'})),...els.map(s=>{const[type,modelo]=s.split('|');return {l:(type==='CTO'?'CTO ':'Empalme ')+modelo,col:hc({type,modelo}),t:'e'}})]}
 function annGeom(a){if(isL(a))return {x0:Math.min(a.x1,a.x2)-10,y0:Math.min(a.y1,a.y2)-10,x1:Math.max(a.x1,a.x2)+10,y1:Math.max(a.y1,a.y2)+10};
  if(a.k==='g'){const n=legendItems().length;return {x0:a.x,y0:a.y,x1:a.x+a.w,y1:a.y+34+n*18}}
- const fs=a.fs||14,L=annLines(a),W=annW(a);return {x0:a.x,y0:a.y,x1:a.x+W,y1:a.y+L.length*fs*1.3+12,L,W,fs}}
+ const fs=a.fs||14,L=annLines(a),W=annW(a),ih=a.k==='n'&&a.img?Math.round((W-4)*(a.ir||.75))+5:0;return {x0:a.x,y0:a.y,x1:a.x+W,y1:a.y+ih+L.length*fs*1.3+12,L,W,fs,ih}}
 function annHtml(a){if(isL(a))return '';
- const tb=a.k==='g'?'<div class="tb"><span class="ag" title="Mover">⠿</span><span data-aa="x" title="Eliminar">✕</span></div>':'<div class="tb"><span class="ag" title="Mover">⠿</span><span data-aa="c" title="Color y tamaño">🎨</span><span data-aa="-">A−</span><span data-aa="+">A+</span><span data-aa="x" title="Eliminar">✕</span></div>';
+ const tb=a.k==='g'?'<div class="tb"><span class="ag" title="Mover">⠿</span><span data-aa="x" title="Eliminar">✕</span></div>':'<div class="tb"><span class="ag" title="Mover">⠿</span>'+(a.k==='n'?'<span data-aa="ph" title="Añadir o cambiar foto">📷</span>'+(a.img?'<span data-aa="rph" title="Quitar foto">🚫📷</span>':''):'')+'<span data-aa="c" title="Color y tamaño">🎨</span><span data-aa="-">A−</span><span data-aa="+">A+</span><span data-aa="x" title="Eliminar">✕</span></div>';
  const col=a.c?FIBC[a.c]:'',st=`left:${a.x}px;top:${a.y}px;${a.k!=='t'?'width:'+a.w+'px;':''}${a.k!=='g'?'font-size:'+(a.fs||14)+'px;':''}${col?'color:'+col+';':''}${a.k==='b'&&col?'border-color:'+col+';':''}`;
  if(a.k==='g')return `<div class="an k-g" data-an="${a.id}" style="${st}">${tb}<b>Leyenda</b>${legendItems().map(i=>`<div><i style="background:${i.col};${i.t==='c'?'width:22px;height:5px;border-radius:3px':'width:12px;height:12px;border-radius:3px'}"></i>${esc(i.l)}</div>`).join('')||'<div>(sin elementos)</div>'}</div>`;
- return `<div class="an k-${a.k}" data-an="${a.id}" style="${st}">${tb}<textarea data-at="${a.id}" rows="1" placeholder="${{t:'Texto',b:'Cuadro de texto',n:'Nota'}[a.k]}">${esc(a.text)}</textarea>${a.k!=='t'?'<i class="rz" title="Cambiar ancho"></i>':''}</div>`}
+ return `<div class="an k-${a.k}" data-an="${a.id}" style="${st}">${tb}${a.k==='n'&&a.img?`<img src="${a.img}" alt="">`:''}<textarea data-at="${a.id}" rows="1" placeholder="${{t:'Texto',b:'Cuadro de texto',n:'Nota'}[a.k]}">${esc(a.text)}</textarea>${a.k!=='t'?'<i class="rz" title="Cambiar ancho"></i>':''}</div>`}
 function sizeAnn(el,a){if(!el||!a||a.k==='g')return;const ta=el.querySelector('textarea');if(!ta)return;if(a.k==='t')ta.style.width=annW(a)+'px';ta.style.height='auto';ta.style.height=(ta.scrollHeight||(a.fs||14)*1.4+8)+'px'}
 function arrSvg(pdf){let o='';S.notes.filter(isL).forEach(a=>{const col=a.c?FIBC[a.c]:(pdf?'#222':'currentColor'),sw=a.sw||3,ang=Math.atan2(a.y2-a.y1,a.x2-a.x1),L=10+sw*2.2;
  o+=`<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
@@ -213,13 +228,16 @@ function annSvg(){let o='';S.notes.forEach(a=>{if(isL(a))return;const g=annGeom(
  const col=a.c?FIBC[a.c]:'#111',hh=g.y1-g.y0;
  if(a.k==='b')o+=`<rect x="${a.x}" y="${a.y}" width="${g.W}" height="${hh}" rx="6" fill="#fff" stroke="${a.c?col:'#333'}" stroke-width="2"/>`;
  if(a.k==='n')o+=`<rect x="${a.x}" y="${a.y}" width="${g.W}" height="${hh}" rx="3" fill="#fff59d" stroke="#e0d36a"/>`;
- o+=`<text font-size="${g.fs}" font-family="Arial" fill="${a.c?col:(a.k==='n'?'#222':'#111')}">`+g.L.map((l,i)=>`<tspan x="${a.x+7}" y="${a.y+6+g.fs*(1.02+i*1.3)}">${esc(l)}</tspan>`).join('')+'</text>'});return o}
-function addAnn(k){pu();const r=cv.getBoundingClientRect(),cx=(r.width/2-V.x)/V.k,cy=(r.height/2-V.y)/V.k,id=uid();let a;
+ if(g.ih)o+=`<image href="${a.img}" x="${a.x+2}" y="${a.y+2}" width="${g.W-4}" height="${g.ih-5}" preserveAspectRatio="xMidYMid slice"/>`;
+ o+=`<text font-size="${g.fs}" font-family="Arial" fill="${a.c?col:(a.k==='n'?'#222':'#111')}">`+g.L.map((l,i)=>`<tspan x="${a.x+7}" y="${a.y+g.ih+6+g.fs*(1.02+i*1.3)}">${esc(l)}</tspan>`).join('')+'</text>'});return o}
+function addAnn(k){if(LOCK){lockMsg();return}pu();const r=cv.getBoundingClientRect(),cx=(r.width/2-V.x)/V.k,cy=(r.height/2-V.y)/V.k,id=uid();let a;
  if(k==='a'||k==='l')a={id,k,x1:cx-90,y1:cy,x2:cx+90,y2:cy,c:k==='a'?'rojo':'',sw:3};
  else a={id,k,x:Math.round(cx-90),y:Math.round(cy-20),w:k==='g'?180:k==='b'?220:190,text:'',c:'',fs:k==='t'?18:14};
  S.notes.push(a);render();sv();const ta=document.querySelector(`[data-at="${id}"]`);if(ta)ta.focus({preventScroll:true})}
 function annAct(id,act){const a=ga(id);if(!a)return;
  if(act==='x'){pu();S.notes=S.notes.filter(x=>x!==a);render();sv()}
+ else if(act==='ph'){phT=id;$('fph').click()}
+ else if(act==='rph'){pu();delete a.img;delete a.ir;render();sv()}
  else if(act==='+'||act==='-'){pu();a.fs=Math.min(48,Math.max(10,(a.fs||14)+(act==='+'?2:-2)));render();sv()}
  else editAnn(id)}
 function editAnn(id){const a=ga(id);if(!a)return;let c=a.c||'';const m=document.createElement('div'),line=isL(a);m.className='md';
@@ -249,6 +267,7 @@ function pinchStart(){const [a,b]=[...P.values()],r=cv.getBoundingClientRect(),c
  for(const id of P.keys())try{cv.setPointerCapture(id)}catch(e){}
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
 cv.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===2){e.preventDefault();pinchStart();return}if(P.size>2||pin)return;
+ if(LOCK){if(e.target.closest('[data-c]'))return;pan={x:e.clientX-V.x,y:e.clientY-V.y};cap(e);return}
  const t=e.target,d=t.closest('[data-d]'),h=t.closest('.h,.f'),p0=wp(e);
  const ah=t.closest('[data-ah]'),ar=t.closest('[data-ar]'),ag=t.closest('.ag'),rz=t.closest('.rz');
  if(ah||ar||ag||rz){e.preventDefault();let a;
@@ -299,9 +318,12 @@ W$.addEventListener('change',e=>{const t=e.target,nd=t.closest('.n');if(!nd)retu
  if(t.dataset.f==='code')t.classList.toggle('bad',!(reE.test(n.code)||reC.test(n.code)));
  if(t.dataset.r){const r=n.rows.find(x=>x.id===t.dataset.r),cw=colorWord(t.value);if(r&&cw&&r[t.dataset.s+'c']!==cw){r[t.dataset.s+'c']=cw;syncFromCell(n.id,r.id,t.dataset.s,cw);refreshCell({n:n.id,r:r.id,s:t.dataset.s});cables();if(foc)markTc()}}
  CM=changeMap();nd.classList.toggle('m',!!CM[n.id]);sv()});
-W$.addEventListener('click',e=>{const aa=e.target.closest('[data-aa]');if(aa){annAct(aa.closest('.an').dataset.an,aa.dataset.aa);return}const c=e.target.closest('[data-c]');if(c){editCable(c.dataset.c);return}
+W$.addEventListener('click',e=>{if(LOCK){const c=e.target.closest('[data-c]');if(c)editCable(c.dataset.c);return}const aa=e.target.closest('[data-aa]');if(aa){annAct(aa.closest('.an').dataset.an,aa.dataset.aa);return}const c=e.target.closest('[data-c]');if(c){editCable(c.dataset.c);return}
  const b=e.target.closest('[data-a]');if(!b)return;const n=gn(b.closest('.n').dataset.n),a=b.dataset.a;
- if(a==='+'){pu();n.rows.push({id:uid(),l:'',r:'',lc:'',rc:''})}
+ if(a==='st'){pu();n.st=n.st==='fus'?'med':n.st==='med'?'':'fus'}
+ else if(a==='dg'){digiFill(n);return}
+ else if(a==='du'){pu();const c=JSON.parse(JSON.stringify(n));c.id=uid();c.code='';c.st='';c.x+=36;c.y+=36;c.rows.forEach(r=>r.id=uid());S.nodes.push(c)}
+ else if(a==='+'){pu();n.rows.push({id:uid(),l:'',r:'',lc:'',rc:''})}
  else if(a==='g'){const nr=groupRows(n);if(nr.every((r,i)=>r===n.rows[i]))return;pu();n.rows=nr}
  else if(a==='-'){if(n.rows.length<2)return;pu();const r=n.rows.pop();S.cables=S.cables.filter(c=>![c.a,c.b].some(p=>p.n===n.id&&p.r===r.id))}
  else{if(!confirm('¿Eliminar '+(n.code||'el elemento')+'?'))return;pu();S.nodes=S.nodes.filter(x=>x!==n);S.cables=S.cables.filter(c=>c.a.n!==n.id&&c.b.n!==n.id)}
@@ -316,7 +338,7 @@ function markTc(){if(!foc)return;const n=gn(foc.n),r=n&&n.rows.find(x=>x.id===fo
 $('tc').addEventListener('click',e=>{if(tcHit(e))tcAct(e.target)});
 function applyTc(c){if(!foc)return;const n=gn(foc.n),r=n&&n.rows.find(x=>x.id===foc.r);if(!r)return;pu();r[foc.s+tcm]=c;foc.el.style.cssText=cst(r,foc.s);if(tcm==='c')syncFromCell(foc.n,foc.r,foc.s,c);
  const nd=foc.el.closest('.n');nd.style.width=nw(n)+'px';cables();sv();markTc();if(document.activeElement!==foc.el)foc.el.focus({preventScroll:true})}
-function editCable(id){const c=S.cables.find(x=>x.id===id),m=document.createElement('div');let fc=c.fc,tb=c.tubo||'';m.className='md';
+function editCable(id){const c=S.cables.find(x=>x.id===id),m=document.createElement('div');let fc=c.fc,tb=c.tubo||'';m.className='md'+(LOCK?' ro':'');
  const pal=(k,v)=>FIB.map(f=>`<i data-${k}="${f}" title="${f}" style="background:${FIBC[f]}${v===f?';outline:3px solid #3d8bff':''}"></i>`).join('');
  m.innerHTML=`<div class="bx"><b>Cable / fibra</b><label>Capacidad del cable${grpOf(c).length>1?' (se aplica a sus '+grpOf(c).length+' fibras)':''}</label><select id="ec">${CABLES.map(v=>`<option${v===c.cap?' selected':''}>${v}</option>`).join('')}</select><div id="tbw"${big(c)?'':' hidden'}><label>Color del tubo</label><div class="pal" id="ptb">${pal('t',tb)}</div></div><label>Color de fibra</label><div class="pal" id="pfc">${pal('f',fc)}</div><label>Nota</label><input id="en" value="${esc(c.note)}"><div class="row"><button class="p" data-x="a">Aplicar</button><button data-x="e">Eliminar</button><button data-x="c">Cerrar</button></div></div>`;
  m.querySelector('#ec').onchange=e=>m.querySelector('#tbw').hidden=e.target.value==='12Fo';
@@ -338,7 +360,7 @@ function svgEx(){let bx=[...S.nodes.map(n=>[n.x,n.y,n.x+nw(n),n.y+nh(n)]),...S.n
  return {s:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x0} ${y0} ${w} ${h}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#fff"/>${o}</svg>`,w,h}}
 const peer=(n,r,s)=>{const c=cabAt(n.id,r.id,s);if(!c)return '';const o=(c.a.n===n.id&&c.a.r===r.id&&c.a.s===s)?c.b:c.a,m=gn(o.n),q=m&&m.rows.find(x=>x.id===o.r);return (m?m.code:'?')+' '+(q?(q[o.s]||'#'+(m.rows.indexOf(q)+1)):'')+' ['+cdesc(c)+']'};
 const rgb=h=>{h=h.replace('#','');return h.length===3?h.split('').map(v=>parseInt(v+v,16)):h.match(/../g).map(v=>parseInt(v,16))};
-async function pdf(){
+async function pdf(share){
  const {jsPDF}=window.jspdf,d=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
  d.setFontSize(18);d.text(S.title||'Carta de empalme',14,16);d.setFontSize(9);d.text(`Fecha: ${S.date||''}   PON: ${S.pon||'-'}   Árbol: ${S.arbol||'-'}   Zona: ${S.zone||''}   Fusionador: ${S.fus||'-'}   Rev.: ${S.rev||'-'}`,14,23);
  const sx=svgEx(),img=new Image();await new Promise((ok,ko)=>{img.onload=ok;img.onerror=ko;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sx.s)});
@@ -346,10 +368,11 @@ async function pdf(){
  const k=Math.min(269/sx.w,165/sx.h);d.addImage(c.toDataURL('image/png'),'PNG',14,28,sx.w*k,sx.h*k);
  d.addPage();d.setFontSize(13);d.text('Carta de elementos: entradas, salidas y conexiones',14,14);let yy=20;
  S.nodes.slice().sort((a,b)=>a.x-b.x||a.y-b.y).forEach(n=>{if(yy>165){d.addPage();yy=14}
-  d.autoTable({startY:yy,alternateRowStyles:{fillColor:[232,238,247]},head:[[{content:`${n.code||'(sin código)'} · ${n.type==='CTO'?'CTO ':''}${n.modelo}`,colSpan:4,styles:{fillColor:rgb(hc(n))}}],['Entrada','Viene de','Salida','Va a']],body:n.rows.map(r=>[r.l,peer(n,r,'l'),r.r,peer(n,r,'r')]),styles:{fontSize:8},margin:{left:14,right:14},
+  d.autoTable({startY:yy,alternateRowStyles:{fillColor:[232,238,247]},head:[[{content:`${n.code||'(sin código)'} · ${n.type==='CTO'?'CTO ':''}${n.modelo}${n.st?'  ·  '+STL[n.st]:''}`,colSpan:4,styles:{fillColor:rgb(hc(n))}}],['Entrada','Viene de','Salida','Va a']],body:n.rows.map(r=>[r.l,peer(n,r,'l'),r.r,peer(n,r,'r')]),styles:{fontSize:8},margin:{left:14,right:14},
    didParseCell:q=>{if(q.section!=='body'||(q.column.index!==0&&q.column.index!==2))return;const r=n.rows[q.row.index],col=r&&(q.column.index===0?r.lc:r.rc),bg=r&&(q.column.index===0?r.lb:r.rb);if(bg)q.cell.styles.fillColor=rgb(FIBC[bg]).map(v=>bg==='blanco'?v:Math.round(255-(255-v)*.33));if(col){q.cell.styles.textColor=col==='blanco'?[120,120,120]:rgb(FIBC[col]);q.cell.styles.fontStyle='bold'}}});yy=d.lastAutoTable.finalY+7});
- {const NT=S.notes.filter(a=>'tbn'.includes(a.k)&&String(a.text||'').trim());if(NT.length){d.addPage();d.setFontSize(13);d.text('Notas y anotaciones',14,14);
-  d.autoTable({startY:20,head:[['Tipo','Texto']],body:NT.map(a=>[{t:'Texto',b:'Cuadro de texto',n:'Nota'}[a.k],a.text]),styles:{fontSize:9},columnStyles:{0:{cellWidth:35}},headStyles:{fillColor:[30,102,208]},margin:{left:14,right:14}})}}
+ {const NT=S.notes.filter(a=>'tbn'.includes(a.k)&&(String(a.text||'').trim()||a.img));if(NT.length){d.addPage();d.setFontSize(13);d.text('Notas y anotaciones',14,14);
+  d.autoTable({startY:20,head:[['Tipo','Texto']],body:NT.map(a=>[{t:'Texto',b:'Cuadro de texto',n:'Nota'}[a.k]+(a.img?' (con foto)':''),a.text||'']),styles:{fontSize:9},columnStyles:{0:{cellWidth:40}},headStyles:{fillColor:[30,102,208]},margin:{left:14,right:14}});
+  let fy=d.lastAutoTable.finalY+8;NT.filter(a=>a.img).forEach(a=>{const w=120,hh=Math.min(150,w*(a.ir||.75)),ww=hh/(a.ir||.75);if(fy+hh+10>200){d.addPage();fy=16}d.setFontSize(9);d.text(d.splitTextToSize('Foto: '+(a.text||'(nota sin texto)'),260)[0],14,fy);try{d.addImage(a.img,'JPEG',14,fy+3,ww,hh)}catch(e){}fy+=hh+12})}}
  if(S.base){const CH=diff();d.addPage();d.setFontSize(13);d.text('Hoja de modificaciones respecto a la carta original',14,14);d.setFontSize(9);
   d.text(`PON: ${S.pon||'-'}   Árbol: ${S.arbol||'-'}   Fusionador: ${S.fus||'-'}   Revisión: ${S.rev||'-'}   Original fijada: ${S.baseDate||'-'}   Fecha: ${S.date||''}`,14,20);let fy=32;
   if(!S.base)d.text('No hay carta original fijada: no se pueden calcular modificaciones.',14,28);
@@ -357,7 +380,9 @@ async function pdf(){
   else{d.autoTable({startY:24,head:[['Elemento','Cambio','Campo','Antes','Después','Motivo','Nota']],body:CH.map(r=>[r.elem,r.tipo,r.campo,r.antes,r.despues,(S.mot[r.key]||{}).m||'',(S.mot[r.key]||{}).n||'']),styles:{fontSize:8},headStyles:{fillColor:[240,140,0]},margin:{left:14,right:14}});fy=d.lastAutoTable.finalY+14}
   if(fy<190)d.text('Revisado por: ______________________     Fecha: ____________',14,fy)}
  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.text(`${S.pon||S.zone||''} · página ${i}/${n}`,14,203)}
- d.save((S.pon||S.zone||'carta')+'_empalme.pdf');
+ const fname=(S.pon||S.zone||'carta').replace(/[\\/:*?"<>|]/g,'_')+'_empalme.pdf';
+ if(share&&navigator.canShare){try{const f=new File([d.output('blob')],fname,{type:'application/pdf'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fname});return}}catch(e){if(e&&e.name==='AbortError')return}}
+ d.save(fname);
 }
 const TH=['auto','dark','light'],THL={auto:'🌓 Auto',dark:'🌙 Oscuro',light:'☀️ Claro'};let th='auto';try{th=localStorage.getItem('cf-theme')||'auto'}catch(e){}
 function setTheme(t){th=TH.includes(t)?t:'auto';if(th==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=th;$('bth').textContent=THL[th];try{localStorage.setItem('cf-theme',th)}catch(e){}}
@@ -377,8 +402,91 @@ function refRender(){
 $('fcs').innerHTML='<b>Código DIGI</b>'+FIB.map((c,i)=>sw(c,i+1)).join('');
 function refOpen(o){$('refp').classList.toggle('on',!!o);$('refov').classList.toggle('on',!!o)}
 addEventListener('keydown',e=>{if(e.key==='Escape')refOpen(0)});
+// ---- estado de cada elemento
+const STI={'':'○',fus:'✔',med:'📏'},STL={'':'Pendiente',fus:'Fusionado',med:'Medido'};
+function status(){const p=$('prog');if(!p||!S)return;const n=S.nodes.length,f=S.nodes.filter(x=>x.st==='fus'||x.st==='med').length,m=S.nodes.filter(x=>x.st==='med').length;p.textContent=n?`✔ ${f}/${n} fusionados${m?' · 📏 '+m+' medidos':''}`:'';
+ const w=warnings().length,b=$('bwr');if(b){b.textContent=w?'⚠ '+w+' avisos':'✓ Sin avisos';b.classList.toggle('on',!!w)}}
+// ---- código de colores DIGI
+const digi=i=>({t:cap1(FIB[i%12])+(i>=12?' '+'*'.repeat(Math.floor(i/12)):''),c:FIB[i%12]});
+function digiFill(n){if(LOCK)return;const m=document.createElement('div');m.className='md';
+ m.innerHTML=`<div class="bx"><b>Rellenar con el código de colores DIGI</b><label>Columna</label><select id="dgs"><option value="l">Entrada (izquierda)</option><option value="r">Salida (derecha)</option></select>
+ <div class="g2"><div><label>Desde la fila</label><select id="dgf">${n.rows.map((r,i)=>`<option value="${i}">${i+1}</option>`).join('')}</select></div><div><label>Primer color</label><select id="dgc">${Array.from({length:24},(_,i)=>`<option value="${i}">${i+1} · ${digi(i).t}</option>`).join('')}</select></div></div>
+ <div class="g2"><div><label>Número de fibras</label><input id="dgn" type="number" min="1" max="96" value="${n.rows.length}"></div><div><label>&nbsp;</label><label style="display:flex;gap:6px;align-items:center;margin:0"><input id="dga" type="checkbox" style="width:auto" checked> Añadir filas si faltan</label></div></div>
+ <p style="font-size:12px;color:var(--mu);margin:8px 0 0">Escribe el nombre de cada color y lo colorea. Si la celda tiene una fibra conectada, la fibra y la celda del otro extremo toman el mismo color.</p>
+ <div class="row"><button class="p" data-x="a">Rellenar</button><button data-x="c">Cancelar</button></div></div>`;
+ m.onclick=e=>{const x=e.target.dataset.x;if(x==='c'||e.target===m)m.remove();if(x!=='a')return;
+  const s=m.querySelector('#dgs').value,f=+m.querySelector('#dgf').value,c0=+m.querySelector('#dgc').value,k=Math.max(1,Math.min(96,+m.querySelector('#dgn').value||1)),add=m.querySelector('#dga').checked;
+  pu();for(let i=0;i<k;i++){let r=n.rows[f+i];if(!r){if(!add)break;r={id:uid(),l:'',r:'',lc:'',rc:''};n.rows.push(r)}const dg=digi(c0+i);r[s]=dg.t;r[s+'c']=dg.c;const cb=cabAt(n.id,r.id,s);if(cb){cb.fc=dg.c;const o=otherEnd(cb,n.id,r.id,s),ro=rowOf(o);if(ro)ro[o.s+'c']=dg.c}}
+  m.remove();render();sv()};document.body.appendChild(m)}
+// ---- nuevo elemento con plantilla
+function newNode(t){if(LOCK){lockMsg();return}const m=document.createElement('div');m.className='md';
+ const mods=tp=>Object.keys(tp==='CTO'?CTOM:MOD).map(x=>`<option>${x}</option>`).join('');
+ m.innerHTML=`<div class="bx"><b>Nuevo elemento</b><div class="g2"><div><label>Tipo</label><select id="nt"><option${t==='Empalme'?' selected':''}>Empalme</option><option${t==='CTO'?' selected':''}>CTO</option></select></div><div><label>Modelo</label><select id="nm">${mods(t)}</select></div></div>
+ <div class="g2"><div><label>Código</label><input id="nc" placeholder="${t==='CTO'?'269218':'01E0386'}"></div><div><label>Número de filas</label><input id="nf" type="number" min="1" max="96" value="${t==='CTO'?2:12}"></div></div>
+ <div class="g2"><div><label>Columna de entrada</label><select id="nl"><option value="digi">Código de colores DIGI</option><option value="">Vacía</option><option value="in">IN1, IN2…</option></select></div>
+ <div><label>Columna de salida</label><select id="nr">${t==='CTO'?'<option value="S12">IN S12</option><option value="S06">IN S06</option><option value="out">OUT1, OUT2…</option><option value="digi">Código de colores DIGI</option><option value="">Vacía</option>':'<option value="out">OUT1, OUT2…</option><option value="digi">Código de colores DIGI</option><option value="S12">IN S12</option><option value="S06">IN S06</option><option value="">Vacía</option>'}</select></div></div>
+ <div class="row"><button class="p" data-x="a">Crear</button><button data-x="c">Cancelar</button></div></div>`;
+ m.querySelector('#nt').onchange=e=>{m.querySelector('#nm').innerHTML=mods(e.target.value);m.querySelector('#nf').value=e.target.value==='CTO'?2:12};
+ m.onclick=e=>{const x=e.target.dataset.x;if(x==='c'||e.target===m)m.remove();if(x!=='a')return;
+  const tp=m.querySelector('#nt').value,k=Math.max(1,Math.min(96,+m.querySelector('#nf').value||2)),L=m.querySelector('#nl').value,Rr=m.querySelector('#nr').value;
+  const cell=(mode,i)=>mode==='digi'?[digi(i).t,digi(i).c]:mode==='in'?['IN'+(i+1),'']:mode==='out'?['OUT'+(i+1),'']:mode==='S12'?['IN S12','']:mode==='S06'?['IN S06','']:['',''];
+  const rows=Array.from({length:k},(_,i)=>{const a=cell(L,i),b=cell(Rr,i);return [a[0],b[0],a[1],b[1]]});
+  pu();const r=cv.getBoundingClientRect(),n=nodeNew(tp,m.querySelector('#nc').value.trim(),Math.round((r.width/2-V.x)/V.k-110),Math.round((r.height/2-V.y)/V.k-60),rows,m.querySelector('#nm').value);
+  S.nodes.push(n);m.remove();render();sv()};
+ document.body.appendChild(m);setTimeout(()=>m.querySelector('#nc').focus(),50)}
+// ---- avisos automáticos
+function warnings(){const W=[],codes={};if(!S)return W;
+ S.nodes.forEach(n=>{const c=(n.code||'').trim();if(!c)W.push({n:n.id,t:'Elemento sin código',d:(n.type||'')+' '+(n.modelo||'')});else{if(!(reE.test(c)||reC.test(c)))W.push({n:n.id,t:'Código con formato no válido',d:c});(codes[c.toUpperCase()]=codes[c.toUpperCase()]||[]).push(n)}
+  if(!S.cables.some(x=>x.a.n===n.id||x.b.n===n.id))W.push({n:n.id,t:'Elemento sin conexiones',d:c||'(sin código)'});
+  const spl=[],outs=[];n.rows.forEach(r=>['l','r'].forEach(s=>{const v=String(r[s]||'');const a=v.match(/IN\s*S\s*0*(\d+)/i)||v.match(/1\s*[xX:]\s*(\d+)/);if(a)spl.push(+a[1]);const o=v.match(/^\s*OUT\s*(\d+)\s*$/i);if(o)outs.push(+o[1])}));
+  if(spl.length&&outs.length&&Math.max(...outs)>Math.max(...spl))W.push({n:n.id,t:'Más salidas que el divisor',d:`${c||'(sin código)'}: hay OUT${Math.max(...outs)} y el mayor divisor es 1x${Math.max(...spl)}`})});
+ Object.values(codes).filter(l=>l.length>1).forEach(l=>W.push({n:l[1].id,t:'Código repetido',d:l[0].code+' aparece '+l.length+' veces'}));
+ const seen={};S.cables.forEach(c=>{[c.a,c.b].forEach(e=>{const r=rowOf(e),n=gn(e.n);if(!r)return;const v=String(r[e.s]||''),cw=colorWord(v);
+   if(/^\s*libre\s*$/i.test(v))W.push({n:e.n,t:'Fibra conectada a una celda «Libre»',d:(n.code||'(sin código)')+' · fila '+(n.rows.indexOf(r)+1)});
+   if(cw&&c.fc&&cw!==c.fc)W.push({n:e.n,t:'El color escrito no coincide con la fibra',d:`${n.code||'(sin código)'} · fila ${n.rows.indexOf(r)+1}: pone «${v}» y la fibra es ${c.fc}`})});
+  const k=gkey(c);if(!seen[k]){seen[k]=1;const l=grpOf(c),cap=capN({cap:gcap(l)});if(cap&&l.length>cap)W.push({n:c.a.n,t:'Más fibras que la capacidad del cable',d:`${l.length} fibras en un cable de ${cap}f`})}});
+ return W}
+function showWarn(){const W=warnings(),m=document.createElement('div');m.className='md';
+ m.innerHTML=`<div class="bx" style="width:520px"><b>Avisos (${W.length})</b><div class="wl">${W.length?W.map((w,i)=>`<div data-i="${i}"><b>${esc(w.t)}</b><br><small>${esc(w.d)}</small></div>`).join(''):'<p>No hay avisos. 👍</p>'}</div><div class="row"><button data-x="c">Cerrar</button></div></div>`;
+ m.onclick=e=>{const it=e.target.closest('[data-i]');if(it){m.remove();centerOn(W[+it.dataset.i].n);return}if(e.target.dataset.x||e.target===m)m.remove()};document.body.appendChild(m)}
+// ---- buscar y centrar
+function centerOn(id){const n=gn(id);if(!n)return;const k=Math.max(V.k,.9);V.k=k;V.x=cv.clientWidth/2-(n.x+nw(n)/2)*k;V.y=cv.clientHeight/2-(n.y+nh(n)/2)*k;ap();
+ const el=document.querySelector(`[data-n="${id}"]`);if(el){el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1600)}}
+let qi=-1,qv='';
+$('q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const v=e.target.value.trim().toLowerCase();if(!v)return;
+ const hits=S.nodes.filter(n=>(n.code||'').toLowerCase().includes(v)||n.rows.some(r=>(r.l+' '+r.r).toLowerCase().includes(v)));
+ if(!hits.length){e.target.style.outline='2px solid #e53935';setTimeout(()=>e.target.style.outline='',900);return}
+ qi=v===qv?(qi+1)%hits.length:0;qv=v;hits.sort((a,b)=>((b.code||'').toLowerCase().includes(v))-((a.code||'').toLowerCase().includes(v)));centerOn(hits[qi].id)});
+// ---- modo solo lectura
+let LOCK=false;try{LOCK=localStorage.getItem('cf-lock')==='1'}catch(e){}
+function applyLock(){document.body.classList.toggle('lock',LOCK);const b=$('blk');b.textContent=LOCK?'🔒 Bloqueado':'🔓 Editar';b.classList.toggle('on',LOCK);if(LOCK&&document.activeElement&&document.activeElement.blur)document.activeElement.blur()}
+function toggleLock(){LOCK=!LOCK;try{localStorage.setItem('cf-lock',LOCK?'1':'0')}catch(e){}applyLock()}
+function lockMsg(){alert('La carta está bloqueada. Pulsa «🔒 Bloqueado» para poder editar.')}
+// ---- fotos en notas
+let phT=null;
+$('fph').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';const a=ga(phT);if(!f||!a)return;const rd2=new FileReader();
+ rd2.onload=()=>{const im=new Image();im.onload=()=>{const M=900,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);pu();a.img=c.toDataURL('image/jpeg',.72);a.ir=c.height/c.width;if(a.w<220)a.w=240;render();sv()};im.src=rd2.result};rd2.readAsDataURL(f)});
+// ---- varias cartas en el dispositivo
+function blank(){return {title:'Carta de empalme',zone:'',date:new Date().toLocaleDateString('es-ES'),pon:'',arbol:'',fus:'',rev:'',mot:{},nodes:[],cables:[],notes:[]}}
+function projOpen(){const l=idxGet(),m=document.createElement('div');m.className='md';
+ m.innerHTML=`<div class="bx pl" style="width:520px"><b>Cartas guardadas en este dispositivo</b><div class="row" style="margin:8px 0"><button class="p" data-x="new">＋ Nueva carta</button><button data-x="ex">Ejemplo</button></div>
+ ${l.length?l.map(p=>`<div class="it${p.id===S.pid?' cur':''}"><b title="${esc(p.name)}">${esc(p.name)}</b><small>${new Date(p.date).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})}</small>${p.id===S.pid?'<small>(abierta)</small>':`<button data-o="${p.id}">Abrir</button>`}<button data-du="${p.id}" title="Duplicar">⧉</button><button data-del="${p.id}" title="Eliminar">🗑</button></div>`).join(''):'<p>No hay cartas guardadas.</p>'}
+ <p style="font-size:12px;color:var(--mu)">Las cartas se guardan solas en este dispositivo. Para pasarlas a otro o tener copia, usa «Guardar JSON».</p><div class="row"><button data-x="c">Cerrar</button></div></div>`;
+ m.onclick=e=>{const t=e.target,ds=t.dataset;
+  if(ds.x==='c'||t===m){m.remove();return}
+  if(ds.x==='new'||ds.x==='ex'){const d=ds.x==='ex'?example():blank();d.pid=uid();m.remove();load(d);return}
+  if(ds.o){try{const d=JSON.parse(localStorage.getItem('cf-p-'+ds.o));if(d){d.pid=ds.o;m.remove();load(d)}}catch(e){alert('No se pudo abrir esa carta.')}return}
+  if(ds.du){try{const d=JSON.parse(localStorage.getItem('cf-p-'+ds.du));d.pid=uid();d.title=(d.title||'Carta')+' (copia)';if(d.pon)d.pon+=' (copia)';m.remove();load(d)}catch(e){}return}
+  if(ds.del){const p=l.find(x=>x.id===ds.del);if(!confirm('¿Eliminar la carta «'+(p?p.name:'')+'» de este dispositivo? No se puede deshacer.'))return;try{localStorage.removeItem('cf-p-'+ds.del)}catch(e){}idxSet(idxGet().filter(x=>x.id!==ds.del));
+   if(ds.del===S.pid){const r=idxGet()[0];let d=null;try{d=r&&JSON.parse(localStorage.getItem('cf-p-'+r.id))}catch(e){}if(d)d.pid=r.id;else{d=blank();d.pid=uid()}m.remove();load(d);projOpen()}else{m.remove();projOpen()}}};
+ document.body.appendChild(m)}
 //INIT
-try{const t=localStorage.getItem('cfusion');load(t?JSON.parse(t):example())}catch(e){load(example())}
+(()=>{let d=null;try{const old=localStorage.getItem('cfusion');if(old&&!localStorage.getItem('cf-idx')){d=JSON.parse(old);d.pid=uid()}
+  if(!d){const cur=localStorage.getItem('cf-cur');if(cur){d=JSON.parse(localStorage.getItem('cf-p-'+cur));if(d)d.pid=cur}}
+  if(!d){const r=idxGet()[0];if(r){d=JSON.parse(localStorage.getItem('cf-p-'+r.id));if(d)d.pid=r.id}}}catch(e){d=null}
+ if(!d){d=example();d.pid=uid()}try{load(d)}catch(e){const x=example();x.pid=uid();load(x)}})();
+applyLock();if(navigator.canShare)$('bsh').hidden=false;
 refRender();
 addEventListener('resize',()=>{const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))placeSoon();else fit()});
 let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false});
