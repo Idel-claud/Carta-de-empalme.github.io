@@ -1,13 +1,13 @@
 {
- "name": "Cartas de empalme FTTH",
- "short_name": "Empalmes",
+ "name": "SplitMap · Cartas de empalme FTTH",
+ "short_name": "SplitMap",
  "description": "Editor de esquemas de empalme de fibra óptica con exportación a PDF",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
  "orientation": "any",
- "background_color": "#1e66d0",
- "theme_color": "#1e66d0",
+ "background_color": "#1e2633",
+ "theme_color": "#1e2633",
  "lang": "es",
  "icons": [
   {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},

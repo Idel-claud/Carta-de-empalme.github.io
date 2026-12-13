@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cartas de empalme FTTH</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1e66d0"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>SplitMap · Cartas de empalme FTTH</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1e2633"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SplitMap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
@@ -66,8 +66,13 @@ header{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 10px;b
 #tv .tbar{position:sticky;top:8px;left:8px;z-index:2;display:inline-flex;gap:5px;margin:8px;background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:4px}
 #tv svg{display:block}#tv .tn{cursor:pointer}#tv .tn:hover rect.bx2{stroke-width:3.5}
 .d.tgt{box-shadow:0 0 0 6px #3d8bffaa;transform:scale(1.5)}
+#sug{position:fixed;left:0;top:0;z-index:8;background:var(--pn);border:1px solid var(--bd);border-radius:10px;box-shadow:0 4px 14px #0007;padding:6px;max-height:42vh;overflow:auto}#sug[hidden]{display:none}
+#sug h5{margin:2px 2px 4px;font-size:11px;color:var(--mu);font-weight:600}#sug .cs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+#sug .ch{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--bd);border-radius:14px;padding:3px 9px;font-size:12px;cursor:pointer;background:var(--bg);white-space:nowrap;user-select:none;-webkit-user-select:none}
+#sug .ch:hover{border-color:var(--ac)}#sug .ch i{width:11px;height:11px;border-radius:50%;border:1px solid #0004;display:inline-block}#sug .ch.s1{background:#fde3e2;color:#9b1c1c;border-color:#f3b0ad}#sug .ch.s2{background:#fdf4cc;color:#6b5500;border-color:#ecd77a}#sug .ch.s3{background:#dcf2e1;color:#1d6b33;border-color:#9fd5ad}
+@media(pointer:coarse){#sug .ch{padding:5px 10px;font-size:12.5px}#sug{padding:5px}#sug h5{margin:0 2px 3px}#sug .cs{gap:4px;margin-bottom:4px}}
 </style></head><body>
-<header><b>📡 Cartas de empalme</b><button onclick="newNode('Empalme')">+ Empalme</button><button onclick="newNode('CTO')">+ CTO</button><button onclick="undo()">↶</button><button onclick="redo()">↷</button><button class="x2" onclick="zoom(1.25)">＋</button><button class="x2" onclick="zoom(.8)">－</button><button onclick="fit()">Ajustar</button>
+<header><b>SplitMap</b><button onclick="newNode('Empalme')">+ Empalme</button><button onclick="newNode('CTO')">+ CTO</button><button onclick="undo()">↶</button><button onclick="redo()">↷</button><button class="x2" onclick="zoom(1.25)">＋</button><button class="x2" onclick="zoom(.8)">－</button><button onclick="fit()">Ajustar</button>
 <button class="x2" id="bm" onclick="$('meta').classList.toggle('on');setTimeout(fit,50)">Datos ▾</button><button class="x2" id="bt" onclick="$('tools').classList.toggle('on')">✎ Anotar ▾</button><button id="bch" onclick="showCh()" hidden>Cambios</button><button class="x2" id="bth" onclick="setTheme(TH[(TH.indexOf(th)+1)%3])" title="Modo claro / oscuro">🌓 Auto</button>
 <button class="x2" onclick="saveJ()">Guardar JSON</button><button class="x2" onclick="$('fj').click()">Cargar JSON</button><button class="x2" onclick="projOpen()" title="Cartas guardadas en este dispositivo">📁 Cartas</button>
 <button id="inst" class="p" hidden>⬇ Instalar</button><input id="q" type="search" placeholder="🔍 Buscar código" title="Escribe un código o texto y pulsa Intro"><button class="x2" id="bwr" onclick="showWarn()" title="Avisos de la carta">⚠ Avisos</button><button class="x2" id="blk" onclick="toggleLock()" title="Bloquear para consultar sin mover nada">🔓 Editar</button><span id="prog" class="x2"></span><button id="bmore" onclick="document.querySelector('header').classList.toggle('more');this.textContent=document.querySelector('header').classList.contains('more')?'✕ Menos':'⋯ Más'">⋯ Más</button><span id="vt"><button id="vcar" class="on" onclick="setView(0)">✏️ Carta</button><button id="varb" onclick="setView(1)">🌳 Árbol</button></span><button class="p" onclick="pdf()">Exportar PDF</button><button id="bsh" class="p" onclick="pdf(1)" hidden>📤 Compartir</button><button class="x2" id="brf" onclick="refOpen(1)" title="Divisores, cables y código de colores">☰ Divisores y cables</button><span id="fcs"></span><input id="fj" type="file" accept=".json" hidden onchange="rd(this)"><input id="fph" type="file" accept="image/*" capture="environment" hidden></header>
@@ -75,7 +80,7 @@ header{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 10px;b
 <div id="tools"><span>Anotar:</span><button onclick="addAnn('t')">T Texto</button><button onclick="addAnn('b')">▭ Cuadro de texto</button><button onclick="addAnn('n')">🗒 Nota</button><button onclick="addAnn('a')">➜ Flecha</button><button onclick="addAnn('l')">╱ Línea</button><button onclick="addAnn('g')">▦ Leyenda</button></div>
 <div id="meta"><input data-m="title" placeholder="Título"><input data-m="pon" placeholder="PON (ALCOBENDASA1.1)"><input data-m="arbol" placeholder="Árbol"><input data-m="zone" placeholder="Zona / esquema"><input data-m="fus" placeholder="Fusionador"><input data-m="rev" placeholder="Revisión"><input data-m="date" placeholder="Fecha"></div>
 <div id="cv"><div id="w"></div></div><div id="tv"><div class="tbar"><button onclick="treeZoom(1.2)">＋</button><button onclick="treeZoom(.83)">－</button><button onclick="treeZoom(0)">Ajustar</button></div><div id="tvs"></div></div>
-<div id="tc" class="pal" hidden><b data-mode="c" class="on">Texto</b><b data-mode="b">Celda</b><span>·</span><b data-c="">Auto</b></div>
+<div id="sug" hidden></div><div id="tc" class="pal" hidden><b data-mode="c" class="on">Texto</b><b data-mode="b">Celda</b><span>·</span><b data-c="">Auto</b></div>
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),cap1=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const HD=32,RH=28,CABLES=['12Fo','24Fo','48Fo','96Fo','144Fo','192Fo','288Fo','512Fo','576Fo'];
@@ -317,14 +322,18 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientR
 // ---- edición de celdas y cabeceras
 const W$=$('w');
 function placeTc(){const t=$('tc');if(!t||t.hidden)return;const vv=window.visualViewport,vw=vv?vv.width:innerWidth,vh=vv?vv.height:innerHeight,ox=vv?vv.offsetLeft:0,oy=vv?vv.offsetTop:0;
- t.style.maxWidth=(vw-12)+'px';const w=Math.min(t.scrollWidth,vw-12),hh=t.offsetHeight;t.style.left=(ox+(vw-w)/2)+'px';t.style.top=(oy+vh-hh-8)+'px';
+ t.style.maxWidth=(vw-12)+'px';const w=Math.min(t.scrollWidth,vw-12);let hh=t.offsetHeight;t.style.left=(ox+(vw-w)/2)+'px';t.style.top=(oy+vh-hh-8)+'px';
+ const sg=$('sug');if(sg&&!sg.hidden){const sw=Math.min(560,vw-12);sg.style.width=sw+'px';sg.style.maxHeight=Math.max(90,Math.min(vh*(matchMedia('(pointer:coarse)').matches?.3:.42),vh-hh-140))+'px';sg.style.left=(ox+(vw-sw)/2)+'px';sg.style.top=(oy+vh-hh-14-sg.offsetHeight)+'px';hh+=sg.offsetHeight+6}
  if(foc&&foc.el&&document.activeElement===foc.el){const r=foc.el.getBoundingClientRect(),lim=oy+vh-hh-16,top=cv.getBoundingClientRect().top+4;
   if(r.bottom>lim){V.y-=r.bottom-lim;ap()}else if(r.top<top){V.y+=top-r.top;ap()}}}
 let tcT=0;const placeSoon=()=>{clearTimeout(tcT);placeTc();tcT=setTimeout(placeTc,350)};
 if(window.visualViewport){visualViewport.addEventListener('resize',placeSoon);visualViewport.addEventListener('scroll',placeTc)}
-W$.addEventListener('focusin',e=>{const t=e.target;typed=false;if(t.dataset.r){foc={n:t.closest('.n').dataset.n,r:t.dataset.r,s:t.dataset.s,el:t};$('tc').hidden=false;markTc();placeSoon()}});
-W$.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.r)&&$('tc')){$('tc').hidden=true;foc=null}},200));
-W$.addEventListener('input',e=>{const t=e.target;if(t.dataset.at){const a=ga(t.dataset.at);if(!a)return;if(!typed){pu();typed=true}a.text=t.value;sizeAnn(t.closest('.an'),a);sv();return}const nd=t.closest('.n');if(!nd||t.tagName==='SELECT')return;const n=gn(nd.dataset.n);if(!typed){pu();typed=true}
+W$.addEventListener('focusin',e=>{const t=e.target;typed=false;if(t.dataset.r){foc={n:t.closest('.n').dataset.n,r:t.dataset.r,s:t.dataset.s,el:t};$('tc').hidden=false;markTc();
+  if(matchMedia('(pointer:coarse)').matches){const b=t.getBoundingClientRect(),c=cv.getBoundingClientRect();if(V.k<.95)zoomAt(1,b.left+b.width/2-c.left,b.top+b.height/2-c.top);
+   const b2=t.getBoundingClientRect();if(b2.left<c.left+8)V.x+=c.left+8-b2.left;else if(b2.right>c.right-8)V.x-=Math.min(b2.right-(c.right-8),b2.left-(c.left+8));ap()}
+  sugRender();placeSoon()}});
+W$.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.dataset&&a.dataset.r)&&$('tc')){$('tc').hidden=true;$('sug').hidden=true;foc=null}},200));
+W$.addEventListener('input',e=>{const t=e.target;if(t.dataset.r){if(foc)foc.typed=true;setTimeout(sugRender,0)}if(t.dataset.at){const a=ga(t.dataset.at);if(!a)return;if(!typed){pu();typed=true}a.text=t.value;sizeAnn(t.closest('.an'),a);sv();return}const nd=t.closest('.n');if(!nd||t.tagName==='SELECT')return;const n=gn(nd.dataset.n);if(!typed){pu();typed=true}
  if(t.dataset.r)n.rows.find(r=>r.id===t.dataset.r)[t.dataset.s]=t.value;else if(t.dataset.f==='code'){n.code=t.value;t.style.width=codeW(n)+'px'}else return;
  nd.style.width=nw(n)+'px';cables();sv()});
 W$.addEventListener('change',e=>{const t=e.target,nd=t.closest('.n');if(!nd)return;const n=gn(nd.dataset.n);
@@ -383,10 +392,25 @@ async function pdf(share){
  const k=Math.min(269/sx.w,165/sx.h);d.addImage(c.toDataURL('image/png'),'PNG',14,28,sx.w*k,sx.h*k);
  {const tr=treeSvg(1);if(!tr.empty){d.addPage();d.setFontSize(13);d.text('Esquema en árbol',14,14);const im=new Image();await new Promise((ok,ko)=>{im.onload=ok;im.onerror=ko;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(tr.s)});
   const cc=document.createElement('canvas');cc.width=tr.w*2;cc.height=tr.h*2;const xx=cc.getContext('2d');xx.scale(2,2);xx.drawImage(im,0,0,tr.w,tr.h);const kk=Math.min(269/tr.w,180/tr.h);d.addImage(cc.toDataURL('image/png'),'PNG',14,20,tr.w*kk,tr.h*kk)}}
- d.addPage();d.setFontSize(13);d.text('Carta de elementos: entradas, salidas y conexiones',14,14);let yy=20;
- S.nodes.slice().sort((a,b)=>a.x-b.x||a.y-b.y).forEach(n=>{if(yy>165){d.addPage();yy=14}
-  d.autoTable({startY:yy,alternateRowStyles:{fillColor:[232,238,247]},head:[[{content:`${n.code||'(sin código)'} · ${n.type==='CTO'?'CTO ':''}${n.modelo}${n.st?'  ·  '+STL[n.st]:''}`,colSpan:4,styles:{fillColor:rgb(hc(n))}}],['Entrada','Viene de','Salida','Va a']],body:n.rows.map(r=>[r.l,peer(n,r,'l'),r.r,peer(n,r,'r')]),styles:{fontSize:8},margin:{left:14,right:14},
-   didParseCell:q=>{if(q.section!=='body'||(q.column.index!==0&&q.column.index!==2))return;const r=n.rows[q.row.index],col=r&&(q.column.index===0?r.lc:r.rc),bg=r&&(q.column.index===0?r.lb:r.rb);if(bg)q.cell.styles.fillColor=rgb(FIBC[bg]).map(v=>bg==='blanco'?v:Math.round(255-(255-v)*.33));if(col){q.cell.styles.textColor=col==='blanco'?[120,120,120]:rgb(FIBC[col]);q.cell.styles.fontStyle='bold'}}});yy=d.lastAutoTable.finalY+7});
+ {d.addPage();const PW=297,PH=210,M=8,G=5,CW=(PW-2*M-G)/2,BOT=PH-9,PAD={top:.45,bottom:.45,left:.8,right:.8};
+ d.setFontSize(11);d.setFont(undefined,'bold');d.text('Carta de elementos',M,10);d.setFont(undefined,'normal');d.setFontSize(6.5);d.setTextColor(90);
+ d.text('Izq.: entradas y salidas de divisor · Der.: salidas y entradas de divisor · Conexión: elemento y celda del otro extremo (cable, T. = tubo, F. = fibra) · # = fila',M+38,10);d.setTextColor(0);
+ const peerC=(n,r,s)=>{const c=cabAt(n.id,r.id,s);if(!c)return '';const o=(c.a.n===n.id&&c.a.r===r.id&&c.a.s===s)?c.b:c.a,m=gn(o.n),q=m&&m.rows.find(x=>x.id===o.r),k=[c.cap,big(c)&&c.tubo?'T.'+c.tubo:'',c.fc?'F.'+c.fc:'',c.note||''].filter(Boolean).join(' ');return ((m&&m.code)||'?')+' '+(q?(q[o.s]||'#'+(m.rows.indexOf(q)+1)):'')+(k?' ('+k+')':'')};
+ const used=(n,r)=>String(r.l||'').trim()||String(r.r||'').trim()||r.lb||r.rb||r.lc||r.rc||cabAt(n.id,r.id,'l')||cabAt(n.id,r.id,'r');
+ const opt=(n,R,emp,cont)=>{const sp=(n.spl||[]).map(x=>'SN'+x.lv+' 1x'+x.n).join(', ');return {theme:'grid',tableWidth:CW,
+  head:[[{content:`${n.code||'(sin código)'} · ${n.type==='CTO'?'CTO ':''}${n.modelo}${n.st?' · '+STL[n.st]:''}${sp?' · '+sp:''}${emp?` · ${emp} fila${emp>1?'s':''} vacía${emp>1?'s':''} omitida${emp>1?'s':''}`:''}${cont?' (cont.)':''}`,colSpan:5,styles:{fillColor:rgb(hc(n)),textColor:255,fontSize:7.2,halign:'left'}}],['#','Izq.','Conexión','Der.','Conexión']],
+  body:R.length?R.map(r=>[n.rows.indexOf(r)+1,r.l,peerC(n,r,'l'),r.r,peerC(n,r,'r')]):[['','(sin datos)','','','']],
+  styles:{fontSize:6.6,cellPadding:PAD,lineWidth:.1,lineColor:[175,182,194],overflow:'linebreak',valign:'middle'},headStyles:{fontSize:6,cellPadding:PAD,fillColor:[72,82,98],textColor:255},
+  alternateRowStyles:{fillColor:[236,241,248]},columnStyles:{0:{cellWidth:4.2,fontSize:5.5,textColor:[120,120,120],halign:'center'},1:{minCellWidth:10},3:{minCellWidth:10}},
+  didParseCell:q=>{if(q.section!=='body'||(q.column.index!==1&&q.column.index!==3))return;const r=R[q.row.index],L=q.column.index===1,col=r&&(L?r.lc:r.rc),bg=r&&(L?r.lb:r.rb);if(bg)q.cell.styles.fillColor=rgb(FIBC[bg]).map(v=>bg==='blanco'?v:Math.round(255-(255-v)*.33));if(col){q.cell.styles.textColor=col==='blanco'?[120,120,120]:rgb(FIBC[col]);q.cell.styles.fontStyle='bold'}}}};
+ const meas=o=>{const t=new jsPDF({unit:'mm',format:[CW+2,3000]});t.autoTable({...o,startY:0,margin:{left:0,right:0,top:0,bottom:0}});return t.lastAutoTable.finalY};
+ const top0=14,FULL=BOT-10;let cy=[top0,top0];const np=()=>{d.addPage();cy=[10,10]};
+ const put=(o,h)=>{let c=cy[0]<=cy[1]?0:1;if(cy[c]+h>BOT){if(cy[1-c]+h<=BOT)c=1-c;else{np();c=0}}
+  const x=M+c*(CW+G);d.autoTable({...o,startY:cy[c],margin:{left:x,right:PW-x-CW,top:10,bottom:6},rowPageBreak:'avoid'});cy[c]=d.lastAutoTable.finalY+3};
+ S.nodes.slice().sort((a,b)=>a.x-b.x||a.y-b.y).forEach(n=>{const R=n.rows.filter(r=>used(n,r)),emp=n.rows.length-R.length;let o=opt(n,R,emp,0),h=meas(o);
+  if(h<=FULL){put(o,h);return}
+  let rest=R,cont=0;while(rest.length){let lo=1,hi=rest.length;while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(meas(opt(n,rest.slice(0,mid),emp,cont))<=FULL)lo=mid;else hi=mid-1}
+   o=opt(n,rest.slice(0,lo),emp,cont);put(o,meas(o));rest=rest.slice(lo);cont=1}})}
  {const NT=S.notes.filter(a=>'tbn'.includes(a.k)&&(String(a.text||'').trim()||a.img));if(NT.length){d.addPage();d.setFontSize(13);d.text('Notas y anotaciones',14,14);
   d.autoTable({startY:20,head:[['Tipo','Texto']],body:NT.map(a=>[{t:'Texto',b:'Cuadro de texto',n:'Nota'}[a.k]+(a.img?' (con foto)':''),a.text||'']),styles:{fontSize:9},columnStyles:{0:{cellWidth:40}},headStyles:{fillColor:[30,102,208]},margin:{left:14,right:14}});
   let fy=d.lastAutoTable.finalY+8;NT.filter(a=>a.img).forEach(a=>{const w=120,hh=Math.min(150,w*(a.ir||.75)),ww=hh/(a.ir||.75);if(fy+hh+10>200){d.addPage();fy=16}d.setFontSize(9);d.text(d.splitTextToSize('Foto: '+(a.text||'(nota sin texto)'),260)[0],14,fy);try{d.addImage(a.img,'JPEG',14,fy+3,ww,hh)}catch(e){}fy+=hh+12})}}
@@ -396,7 +420,7 @@ async function pdf(share){
   else if(!CH.length)d.text('Sin modificaciones respecto a la carta original.',14,28);
   else{d.autoTable({startY:24,head:[['Elemento','Cambio','Campo','Antes','Después','Motivo','Nota']],body:CH.map(r=>[r.elem,r.tipo,r.campo,r.antes,r.despues,(S.mot[r.key]||{}).m||'',(S.mot[r.key]||{}).n||'']),styles:{fontSize:8},headStyles:{fillColor:[240,140,0]},margin:{left:14,right:14}});fy=d.lastAutoTable.finalY+14}
   if(fy<190)d.text('Revisado por: ______________________     Fecha: ____________',14,fy)}
- const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.text(`${S.pon||S.zone||''} · página ${i}/${n}`,14,203)}
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.text(`${S.pon||S.zone||''} · página ${i}/${n}`,14,205);d.text('SplitMap',283,205,{align:'right'})}
  const fname=(S.pon||S.zone||'carta').replace(/[\\/:*?"<>|]/g,'_')+'_empalme.pdf';
  if(share&&navigator.canShare){try{const f=new File([d.output('blob')],fname,{type:'application/pdf'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fname});return}}catch(e){if(e&&e.name==='AbortError')return}}
  d.save(fname);
@@ -447,35 +471,35 @@ function newNode(t){if(LOCK){lockMsg();return}const m=document.createElement('di
  m.innerHTML=`<div class="bx" style="width:440px"><b>Nuevo elemento</b><div class="g2"><div><label>Tipo</label><select id="nt"><option${t==='Empalme'?' selected':''}>Empalme</option><option${t==='CTO'?' selected':''}>CTO</option></select></div><div><label>Modelo</label><select id="nm">${mods(t)}</select></div></div>
  <label>Código</label><input id="nc" placeholder="${t==='CTO'?'269218':'01E0386'}">
  <div class="g2"><div><label>¿Lleva divisores?</label><select id="nsq"><option value="0">No</option><option value="1">Sí</option></select></div><div id="nsk" hidden><label>¿Cuántos?</label><select id="nsn">${[1,2,3,4].map(v=>`<option>${v}</option>`).join('')}</select></div></div>
- <div id="nsl"></div><p id="nsh" style="font-size:12px;color:var(--mu);margin:6px 0 0" hidden>Las salidas de cada divisor se ponen en las celdas de la izquierda y su entrada en la de la derecha. Después puedes cambiarlas.</p>
- <div class="g2"><div><label>Filas sin divisor</label><input id="nf" type="number" min="0" max="96" value="${t==='CTO'?2:12}"></div><div></div></div>
+ <div id="nsl"></div><p id="nsh" style="font-size:12px;color:var(--mu);margin:6px 0 0" hidden>Al escribir en una celda podrás elegir las salidas de estos divisores (celdas de la izquierda) y sus entradas (celdas de la derecha).</p>
+ <div class="g2"><div><label>Número de filas</label><input id="nf" type="number" min="1" max="96" value="${t==='CTO'?2:12}"></div><div></div></div>
  <div class="g2"><div><label>Columna izquierda</label><select id="nl"><option value="digi">Código de colores DIGI</option><option value="">Vacía</option><option value="in">IN1, IN2…</option></select></div>
- <div><label>Columna derecha</label><select id="nr"><option value="out">OUT1, OUT2…</option><option value="digi">Código de colores DIGI</option><option value="S12">IN S12</option><option value="S06">IN S06</option><option value="">Vacía</option></select></div></div>
+ <div><label>Columna derecha</label><select id="nr"><option value="out">OUT1, OUT2…</option><option value="digi">Código de colores DIGI</option><option value="">Vacía</option></select></div></div>
  <div class="row"><button class="p" data-x="a">Crear</button><button data-x="c">Cancelar</button></div></div>`;
  const q=s=>m.querySelector(s),draw=()=>{const on=q('#nsq').value==='1',k=+q('#nsn').value;q('#nsk').hidden=!on;q('#nsh').hidden=!on;
   while(list.length<k)list.push({lv:list.length?(tp==='CTO'?2:3):1,n:tp==='CTO'&&list.length?12:6});list=list.slice(0,k);list.forEach(s=>{if(!lvOK(tp).includes(+s.lv))s.lv=lvOK(tp)[0]});
-  q('#nsl').innerHTML=on?splUI(tp,list):'';if(on&&q('#nf').dataset.touched!=='1')q('#nf').value=0};
- q('#nt').onchange=e=>{tp=e.target.value;q('#nm').innerHTML=mods(tp);if(q('#nf').dataset.touched!=='1')q('#nf').value=tp==='CTO'?2:12;draw()};
+  q('#nsl').innerHTML=on?splUI(tp,list):''};
+ q('#nt').onchange=e=>{tp=e.target.value;q('#nm').innerHTML=mods(tp);q('#nr').value=tp==='CTO'?'':'out';if(q('#nf').dataset.touched!=='1')q('#nf').value=tp==='CTO'?2:12;draw()};
  q('#nsq').onchange=draw;q('#nsn').onchange=draw;q('#nf').oninput=e=>e.target.dataset.touched='1';
  q('#nsl').onchange=e=>{const r=e.target.closest('[data-sp]');if(r)list[+r.dataset.sp][e.target.dataset.k]=+e.target.value};
  m.onclick=e=>{const x=e.target.dataset.x;if(x==='c'||e.target===m)m.remove();if(x!=='a')return;
-  const on=q('#nsq').value==='1',spl=on?list.map(s=>({lv:+s.lv,n:+s.n})):[],k=Math.max(0,Math.min(96,+q('#nf').value||0)),L=q('#nl').value,Rr=q('#nr').value;
+  const on=q('#nsq').value==='1',spl=on?list.map(s=>({lv:+s.lv,n:+s.n})):[],k=Math.max(1,Math.min(96,+q('#nf').value||1)),L=q('#nl').value,Rr=q('#nr').value;
   const cell=(mode,i)=>mode==='digi'?[digi(i).t,digi(i).c]:mode==='in'?['IN'+(i+1),'']:mode==='out'?['OUT'+(i+1),'']:mode==='S12'?['IN S12','']:mode==='S06'?['IN S06','']:['',''];
-  const rows=[...spl.flatMap(s=>splRows(tp,s)),...Array.from({length:k},(_,i)=>{const a=cell(L,i),b=cell(Rr,i);return [a[0],b[0],a[1],b[1],'','']})];if(!rows.length)rows.push(['','','','','','']);
+  const rows=Array.from({length:k},(_,i)=>{const a=cell(L,i),b=cell(Rr,i);return [a[0],b[0],a[1],b[1],'','']});
   pu();const r=cv.getBoundingClientRect(),n=nodeNew(tp,q('#nc').value.trim(),Math.round((r.width/2-V.x)/V.k-110),Math.round((r.height/2-V.y)/V.k-60),rows,q('#nm').value);
-  n.rows.forEach((x,i)=>{x.lb=rows[i][4]||'';x.rb=rows[i][5]||''});n.spl=spl;S.nodes.push(n);m.remove();render();sv()};
- document.body.appendChild(m);setTimeout(()=>q('#nc').focus(),50)}
+  n.rows.forEach((x,i)=>{x.lb=rows[i][4]||'';x.rb=rows[i][5]||''});n.spl=spl;placeSN2(n);S.nodes.push(n);m.remove();render();sv()};
+ q('#nr').value=t==='CTO'?'':'out';document.body.appendChild(m);setTimeout(()=>q('#nc').focus(),50)}
 // editar los divisores de un elemento ya creado (solo cambia lo que indica la cabecera y el árbol)
 function splEdit(n){if(LOCK)return;let list=(n.spl||[]).map(s=>({...s}));const m=document.createElement('div');m.className='md';
  const draw=()=>{m.querySelector('#esl').innerHTML=splUI(n.type,list)+(list.length?'':'<p style="font-size:12px;color:var(--mu)">Sin divisores.</p>')};
  m.innerHTML=`<div class="bx" style="width:420px"><b>Divisores de ${esc(n.code||'(sin código)')}</b><div id="esl"></div>
- <div class="row"><button data-x="add">＋ Añadir divisor</button><button data-x="del">− Quitar el último</button><label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--tx)"><input id="erw" type="checkbox" style="width:auto"> Añadir sus filas al final</label></div>
- <p style="font-size:12px;color:var(--mu);margin:6px 0 0">Esto cambia los círculos de la cabecera y del árbol. Las filas que ya tienes no se tocan.</p><div class="row"><button class="p" data-x="a">Guardar</button><button data-x="c">Cancelar</button></div></div>`;
+ <div class="row"><button data-x="add">＋ Añadir divisor</button><button data-x="del">− Quitar el último</button></div>
+ <p style="font-size:12px;color:var(--mu);margin:6px 0 0">Sus salidas y entradas aparecerán como opciones al escribir en las celdas. Las filas que ya tienes no se tocan.</p><div class="row"><button class="p" data-x="a">Guardar</button><button data-x="c">Cancelar</button></div></div>`;
  draw();m.querySelector('#esl').onchange=e=>{const r=e.target.closest('[data-sp]');if(r)list[+r.dataset.sp][e.target.dataset.k]=+e.target.value};
  m.onclick=e=>{const x=e.target.dataset.x;if(x==='c'||e.target===m){m.remove();return}
   if(x==='add'){list.push({lv:list.length?(n.type==='CTO'?2:3):1,n:n.type==='CTO'&&list.length?12:6});draw()}
   if(x==='del'){list.pop();draw()}
-  if(x==='a'){pu();const old=(n.spl||[]).length;n.spl=list;if(m.querySelector('#erw').checked)list.slice(old).forEach(s=>splRows(n.type,s).forEach(rw=>n.rows.push({id:uid(),l:rw[0],r:rw[1],lc:'',rc:'',lb:rw[4]||'',rb:rw[5]||''})));m.remove();render();sv()}};
+  if(x==='a'){pu();n.spl=list;placeSN2(n);m.remove();render();sv()}};
  document.body.appendChild(m)}
 // ---- avisos automáticos
 function warnings(){const W=[],codes={};if(!S)return W;
@@ -533,27 +557,60 @@ function treeModel(){const G={};S.cables.forEach(c=>{if(c.a.n===c.b.n)return;con
  conn.forEach(n=>{if(seen.has(n.id))return;roots.push(n.id);seen.add(n.id);const Q=[n.id];while(Q.length){const id=Q.shift();
    (adj[id]||[]).slice().sort((x,y)=>(gn(x.to).y-gn(y.to).y)).forEach(e=>{if(seen.has(e.to))return;seen.add(e.to);(kids[id]=kids[id]||[]).push({p:id,c:e.to,n:e.n,cap:e.cap});Q.push(e.to)})}});
  return {kids,roots,alone:S.nodes.filter(n=>!adj[n.id])}}
-function treeSvg(pdf){const W=170,H=52,CW=300,RHh=74,{kids,roots,alone}=treeModel(),P={},seen=new Set();let row=0,maxd=0,o='',lk='';
- const lay=(id,d)=>{seen.add(id);maxd=Math.max(maxd,d);const ch=(kids[id]||[]).filter(e=>!seen.has(e.c));P[id]={x:30+d*CW};if(!ch.length){P[id].y=30+row*RHh;row++;return}ch.forEach(e=>lay(e.c,d+1));P[id].y=(P[ch[0].c].y+P[ch[ch.length-1].c].y)/2};
+function treeSvg(pdf){const H=52,GAP=130,RHh=74,{kids,roots,alone}=treeModel(),P={},seen=new Set();let row=0,maxd=0,o='',lk='';
+ // ancho de cada caja según su texto y sus círculos de divisor, para que no se tape nada
+ const bw=n=>Math.ceil(Math.max(150,Math.max(twf(n.code||'(sin código)',14,1),twf((n.type==='CTO'?'CTO ':'')+(n.modelo||''),11,1))*1.08+30+((n.spl||[]).length?(n.spl.length*27+8):0)));
+ const lay=(id,d)=>{seen.add(id);maxd=Math.max(maxd,d);const ch=(kids[id]||[]).filter(e=>!seen.has(e.c));P[id]={d};if(!ch.length){P[id].y=30+row*RHh;row++;return}ch.forEach(e=>lay(e.c,d+1));P[id].y=(P[ch[0].c].y+P[ch[ch.length-1].c].y)/2};
  roots.forEach(r=>{if(!seen.has(r)){lay(r,0);row+=.4}});
- Object.entries(kids).forEach(([p,l])=>l.forEach(e=>{const a=P[p],b=P[e.c];if(!a||!b)return;const x1=a.x+W,y1=a.y+H/2,x2=b.x,y2=b.y+H/2,mx=x1+34,col=(FC[e.cap]||[0,'#8a8f98'])[1],r=Math.min(10,Math.abs(y2-y1)/2),sg=Math.sign(y2-y1);
+ const colW=[];Object.entries(P).forEach(([id,p])=>{const n=gn(id);p.w=n?bw(n):150;colW[p.d]=Math.max(colW[p.d]||0,p.w)});
+ const X=[30];for(let d=1;d<=maxd;d++)X[d]=X[d-1]+(colW[d-1]||150)+GAP;Object.values(P).forEach(p=>p.x=X[p.d]);
+ Object.entries(kids).forEach(([p,l])=>l.forEach(e=>{const a=P[p],b=P[e.c];if(!a||!b)return;const x1=a.x+a.w,y1=a.y+H/2,x2=b.x,y2=b.y+H/2,mx=x1+34,col=(FC[e.cap]||[0,'#8a8f98'])[1],r=Math.min(10,Math.abs(y2-y1)/2),sg=Math.sign(y2-y1);
   lk+=`<path d="M${x1},${y1} H${mx-r} ${r?`Q${mx},${y1} ${mx},${y1+sg*r} V${y2-sg*r} Q${mx},${y2} ${mx+r},${y2}`:''} H${x2}" fill="none" stroke="${col}" stroke-width="${Math.min(9,2.2+e.n*.8)}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const t=`${e.n} f · ${(e.cap||'').replace('Fo','f')}`,w=Math.ceil(t.length*6.6+14),lx=(mx+x2)/2;lk+=`<g transform="translate(${lx},${y2-12})"><rect x="${-w/2}" y="-9" width="${w}" height="18" rx="9" fill="#fff" stroke="${col}" stroke-width="1.6"/><text y="4" font-size="10.5" font-weight="bold" font-family="Arial" fill="${col==='#f2c200'?'#7a6000':col}" text-anchor="middle">${t}</text></g>`}));
- const box=(n,x,y)=>{const c=hc(n),sp=n.spl||[];let s=`<g class="tn" data-tn="${n.id}"><rect class="bx2" x="${x}" y="${y}" width="${W}" height="${H}" rx="9" fill="#fff" stroke="${c}" stroke-width="2"/><path d="M${x+9},${y} h-1 a8,8 0 0 0 -8,8 v${H-16} a8,8 0 0 0 8,8 h1 Z" fill="${c}"/>
+ const box=(n,x,y)=>{const c=hc(n),sp=n.spl||[],W=bw(n);let s=`<g class="tn" data-tn="${n.id}"><rect class="bx2" x="${x}" y="${y}" width="${W}" height="${H}" rx="9" fill="#fff" stroke="${c}" stroke-width="2"/><path d="M${x+9},${y} h-1 a8,8 0 0 0 -8,8 v${H-16} a8,8 0 0 0 8,8 h1 Z" fill="${c}"/>
   <text x="${x+18}" y="${y+21}" font-size="14" font-weight="bold" font-family="Arial" fill="#1c2430">${esc(n.code||'(sin código)')}</text><text x="${x+18}" y="${y+38}" font-size="11" font-weight="bold" font-family="Arial" fill="${c}">${n.type==='CTO'?'CTO ':''}${esc(n.modelo)}</text>`;
   sp.forEach((q,i)=>{const cx=x+W-17-(sp.length-1-i)*27,cy=y+H/2;s+=`<circle cx="${cx}" cy="${cy}" r="12" fill="${SNC[q.lv]}" stroke="#fff" stroke-width="2"><title>SN${q.lv} · 1x${q.n}</title></circle><text x="${cx}" y="${cy+4.5}" font-size="${q.n>9?11:12}" font-weight="bold" font-family="Arial" text-anchor="middle" fill="${q.lv==2?'#222':'#fff'}">${q.n}</text>`});
   if(n.st)s+=`<text x="${x+W-4}" y="${y-5}" font-size="11" font-weight="bold" font-family="Arial" text-anchor="end" fill="${n.st==='med'?'#0d47a1':'#2e7d32'}">${n.st==='med'?'📏 Medido':'✔ Fusionado'}</text>`;return s+'</g>'};
  Object.entries(P).forEach(([id,p])=>{const n=gn(id);if(n)o+=box(n,p.x,p.y)});
- let y0=30+row*RHh+10;if(alone.length){o+=`<text x="30" y="${y0+4}" font-size="12" font-weight="bold" font-family="Arial" fill="#667">Sin conexiones</text>`;alone.forEach((n,i)=>o+=box(n,30+(i%5)*(W+20),y0+14+Math.floor(i/5)*(H+16)));y0+=24+Math.ceil(alone.length/5)*(H+16)}
+ let y0=30+row*RHh+10;if(alone.length){o+=`<text x="30" y="${y0+4}" font-size="12" font-weight="bold" font-family="Arial" fill="#667">Sin conexiones</text>`;alone.forEach((n,i)=>o+=box(n,30+(i%4)*(Math.max(...alone.map(bw))+20),y0+14+Math.floor(i/4)*(H+16)));y0+=24+Math.ceil(alone.length/4)*(H+16)}
  const caps=[...new Set(S.cables.map(c=>c.cap).filter(Boolean))].sort((a,b)=>parseInt(a)-parseInt(b));
  const leg=`<g transform="translate(30,${y0+16})" font-family="Arial" font-size="12" fill="#333">${[1,2,3].map((l,i)=>`<circle cx="${10+i*140}" cy="0" r="9" fill="${SNC[l]}"/><text x="${24+i*140}" y="4">SN${l} · ${['','1er','2º','3er'][l]} nivel</text>`).join('')}<text x="440" y="4" fill="#667">Número = salidas del divisor</text>
   ${caps.map((k,i)=>`<rect x="${i*95}" y="18" width="24" height="6" rx="3" fill="${FC[k][1]}"/><text x="${30+i*95}" y="25">${k}</text>`).join('')}<text x="${Math.max(440,caps.length*95+10)}" y="25" fill="#667">«2 f · 12f» = fibras activas · capacidad</text></g>`;
- const w=Math.max(760,60+maxd*CW+W),h=y0+50;return {s:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${pdf?`<rect width="${w}" height="${h}" fill="#fff"/>`:''}${lk}${o}${leg}</svg>`,w,h,empty:!Object.keys(P).length&&!alone.length}}
+ const w=Math.max(760,(X[maxd]||30)+(colW[maxd]||150)+40,alone.length?30+Math.min(4,alone.length)*(Math.max(...alone.map(bw))+20):0),h=y0+50;return {s:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${pdf?`<rect width="${w}" height="${h}" fill="#fff"/>`:''}${lk}${o}${leg}</svg>`,w,h,empty:!Object.keys(P).length&&!alone.length}}
 function treeRender(){const t=treeSvg(),el=$('tvs');if(t.empty){el.innerHTML='<p style="padding:30px;color:var(--mu)">Todavía no hay elementos en la carta.</p>';return}
- if(!TK)TK=Math.min(1.2,Math.max(.35,($('tv').clientWidth-30)/t.w));el.innerHTML=t.s.replace('<svg ',`<svg style="width:${t.w*TK}px;height:${t.h*TK}px;margin:0 10px 20px" `)}
+ if(!TK)TK=Math.min(1.2,Math.max(matchMedia('(pointer:coarse)').matches?.62:.35,($('tv').clientWidth-30)/t.w));el.innerHTML=t.s.replace('<svg ',`<svg style="width:${t.w*TK}px;height:${t.h*TK}px;margin:0 10px 20px" `)}
 function treeZoom(f){TK=f?Math.min(2.5,Math.max(.25,(TK||1)*f)):0;treeRender()}
 function setView(v){VIEW=v;document.body.classList.toggle('tree',!!v);$('vcar').classList.toggle('on',!v);$('varb').classList.toggle('on',!!v);if(v){TK=0;treeRender()}else fit()}
 $('tvs').addEventListener('click',e=>{const g=e.target.closest('[data-tn]');if(!g)return;setView(0);setTimeout(()=>centerOn(g.dataset.tn),30)});
+// las entradas de los SN2 de una CTO van en las últimas celdas de la derecha (se añaden filas si faltan)
+function placeSN2(n){if(n.type!=='CTO')return;const miss=splOpts(n).filter(o=>o.lv==2&&o.s==='r'&&!n.rows.some(r=>norm(r.r)===norm(o.t)));if(!miss.length)return;
+ const tail=[];for(let i=n.rows.length-1;i>=0&&tail.length<miss.length&&!norm(n.rows[i].r);i--)tail.unshift(n.rows[i]);
+ while(tail.length<miss.length){const r={id:uid(),l:'',r:'',lc:'',rc:'',lb:'',rb:''};n.rows.push(r);tail.push(r)}
+ miss.forEach((o,k)=>{tail[k].r=o.t;tail[k].rb='amarillo'})}
+// ---- opciones al escribir en una celda: salidas y entradas de los divisores y colores DIGI
+const SPLBG=['','rojo','amarillo','verde'];
+function splOpts(n){const L=n.spl||[],cnt={},out=[];L.forEach(s=>cnt[s.lv]=(cnt[s.lv]||0)+1);const k={};
+ L.forEach(s=>{k[s.lv]=(k[s.lv]||0)+1;const sf=cnt[s.lv]>1?'-'+k[s.lv]:'',bg=SPLBG[s.lv];
+  out.push({t:`IN${sf} · SN${s.lv} 1X${s.n}`,s:'r',lv:s.lv,bg});
+  if(!(n.type==='CTO'&&s.lv==2))for(let o=1;o<=s.n;o++)out.push({t:`OUT${o}${sf} · SN${s.lv}`,s:'l',lv:s.lv,bg})});return out}
+const norm=v=>String(v||'').trim().toLowerCase();
+function sugItems(){if(!foc)return null;const n=gn(foc.n),r=rowOf(foc);if(!n||!r)return null;const cur=norm(r[foc.s]),used=new Set();
+ n.rows.forEach(x=>{if(x!==r){used.add(norm(x.l));used.add(norm(x.r))}});
+ const sp=splOpts(n).filter(o=>o.s===foc.s&&!used.has(norm(o.t)));
+ const cols=Array.from({length:24},(_,i)=>digi(i));
+ const f=foc.typed&&cur&&!sp.some(o=>norm(o.t)===cur)&&!cols.some(d=>norm(d.t)===cur)?cur:'';
+ return {sp:f?sp.filter(o=>norm(o.t).includes(f)):sp,cols:f?cols.filter(d=>norm(d.t).includes(f)):cols}}
+function sugRender(){const el=$('sug'),it=sugItems();if(!it||(!it.sp.length&&!it.cols.length)){el.hidden=true;placeTc();return}
+ el.innerHTML=(it.sp.length?`<h5>${foc.s==='l'?'Salidas de divisor disponibles':'Entradas de divisor disponibles'}</h5><div class="cs">${it.sp.map(o=>`<span class="ch s${o.lv}" data-st="${esc(o.t)}" data-sb="${o.bg}">${esc(o.t)}</span>`).join('')}</div>`:'')+
+  (it.cols.length?`<h5>Colores de fibra</h5><div class="cs">${it.cols.map(d=>`<span class="ch" data-st="${esc(d.t)}" data-sc="${d.c}"><i style="background:${FIBC[d.c]}"></i>${esc(d.t)}</span>`).join('')}</div>`:'');
+ el.hidden=false;placeTc()}
+function sugPick(t){if(!foc)return;const n=gn(foc.n),r=rowOf(foc);if(!r)return;pu();const s=foc.s,txt=t.dataset.st;r[s]=txt;foc.el.value=txt;
+ if(t.dataset.sc){r[s+'c']=t.dataset.sc;syncFromCell(n.id,r.id,s,t.dataset.sc)}else if(t.dataset.sb!=null){r[s+'b']=t.dataset.sb}
+ refreshCell(foc);cables();sv();sugRender();markTc();if(document.activeElement!==foc.el)foc.el.focus({preventScroll:true})}
+['pointerdown','mousedown'].forEach(ev=>$('sug').addEventListener(ev,e=>{if(e.target.closest('[data-st]'))e.preventDefault()}));
+$('sug').addEventListener('touchend',e=>{const t=e.target.closest('[data-st]');if(!t)return;e.preventDefault();sugPick(t)},{passive:false});
+$('sug').addEventListener('click',e=>{const t=e.target.closest('[data-st]');if(t)sugPick(t)});
+
 //INIT
 (()=>{let d=null;try{const old=localStorage.getItem('cfusion');if(old&&!localStorage.getItem('cf-idx')){d=JSON.parse(old);d.pid=uid()}
   if(!d){const cur=localStorage.getItem('cf-cur');if(cur){d=JSON.parse(localStorage.getItem('cf-p-'+cur));if(d)d.pid=cur}}
